@@ -2,7 +2,7 @@
 export function seedDummyData() {
   if (typeof window === 'undefined' || !window.localStorage) return;
 
-  const isV2Seeded = localStorage.getItem('ims_seed_v9') === '1';
+  const isV2Seeded = localStorage.getItem('ims_seed_v10') === '1';
 
   const seedIfEmpty = (key, data) => {
     try {
@@ -440,9 +440,10 @@ export function seedDummyData() {
     { item_code: 'GRO-112', ItemCode: 'GRO-112', ItemName: 'Grohe Rainshower Overhead 210mm', BrandName: 'Grohe', closing_qty: 3, StockQty: 3, purchase_qty: 0, sales_qty: 7, purchase_return_qty: 0, sales_return_qty: 0, adjustment_qty: 0, lastSaleDate: '2026-04-01', daysSince: 254 },
   ]);
 
-  seedIfEmpty('ims_allocated_items', [
+  seedIfEmpty('ims_allocations', [
     {
       id: 'alloc-1',
+      quotation_number: 'QUOT-0609',
       quotation_no: 'QUOT-0609',
       quotation_id: 'q-101',
       customer_name: 'Rajesh Sharma Builders',
@@ -456,6 +457,7 @@ export function seedDummyData() {
     },
     {
       id: 'alloc-2',
+      quotation_number: 'QUOT-0609',
       quotation_no: 'QUOT-0609',
       quotation_id: 'q-101',
       customer_name: 'Rajesh Sharma Builders',
@@ -469,5 +471,5 @@ export function seedDummyData() {
     },
   ]);
 
-  localStorage.setItem('ims_seed_v9', '1');
+  localStorage.setItem('ims_seed_v10', '1');
 }

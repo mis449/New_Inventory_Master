@@ -3,9 +3,8 @@ import React from 'react';
 const Footer = () => {
   return (
     <footer className="w-full py-2 border-t border-slate-200/80 bg-white/90 backdrop-blur-sm flex-shrink-0">
-      <div className="w-full px-4 sm:px-6 flex items-center justify-between text-xs text-slate-500">
-        <span className="hidden sm:inline font-medium text-slate-400">Parekh Gallerium • Inventory Management System</span>
-        <p className="mx-auto sm:mx-0 font-medium text-slate-500">
+      <div className="w-full px-4 sm:px-6 flex items-center justify-center text-xs text-slate-500">
+        <p className="font-medium text-slate-500 text-center">
           Powered By{' '}
           <a
             href="https://www.botivate.in/"

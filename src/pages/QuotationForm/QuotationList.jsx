@@ -591,7 +591,7 @@ export default function QuotationList({ onConvertToInvoice, onConvertToChallan, 
             {item.status === 'Final' ? 'Completed' : (item.status || 'Draft')}
           </span>
         </td>
-        <td className="px-4 py-3 text-center whitespace-nowrap flex items-center justify-center gap-2">
+        <td className="px-4 py-3 text-left whitespace-nowrap flex items-center justify-start gap-2">
           {openingId === item.id ? (
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold text-sky-700 bg-sky-100/90 border border-sky-300 animate-pulse shadow-sm">
               <Loader2 size={13} className="animate-spin text-sky-600" />

@@ -297,11 +297,17 @@ export default function DispatchFormModal({ isOpen, onClose, initialData, onSave
     onConvertToInvoice(dispatchedData);
   };
 
+  const getItemRate = (item) => {
+    const code = getItemCode(item);
+    const matchedInv = (inventoryItems || []).find(i => (i.ItemCode || i.code) === code);
+    return Number(item.unitPrice || item.rate || item.netRate || matchedInv?.MRP || 0);
+  };
+
   const totalQty = items.reduce((sum, item) => sum + Number(item.dispatchQty || 0), 0);
-  const totalItemAmt = items.reduce((sum, item) => sum + (Number(item.dispatchQty || 0) * Number(item.unitPrice || 0)), 0);
-  const totalDisc = items.reduce((sum, item) => sum + (Number(item.dispatchQty || 0) * Number(item.unitPrice || 0) * (Number(item.discountPercent || 0) / 100)), 0);
+  const totalItemAmt = items.reduce((sum, item) => sum + (Number(item.dispatchQty || 0) * getItemRate(item)), 0);
+  const totalDisc = items.reduce((sum, item) => sum + (Number(item.dispatchQty || 0) * getItemRate(item) * (Number(item.discountPercent || 0) / 100)), 0);
   const totalTax = items.reduce((sum, item) => {
-    const amtAfterDisc = (Number(item.dispatchQty || 0) * Number(item.unitPrice || 0)) * (1 - (Number(item.discountPercent || 0) / 100));
+    const amtAfterDisc = (Number(item.dispatchQty || 0) * getItemRate(item)) * (1 - (Number(item.discountPercent || 0) / 100));
     return sum + (amtAfterDisc * (Number(item.taxPercent || 0) / 100));
   }, 0);
   
@@ -357,19 +363,67 @@ export default function DispatchFormModal({ isOpen, onClose, initialData, onSave
         maxWidth="max-w-[98vw] w-[98vw]"
       >
       <div className="flex flex-col space-y-4 -mt-2">
-        
-        {/* Action & Summary Bar */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-slate-50 border border-slate-200 p-3 rounded-xl shadow-sm">
-          <div className="flex flex-wrap text-[11px] font-bold text-slate-600 gap-x-4 gap-y-2 items-center">
-            <span>Total Selected Line(s): <span className="text-slate-900">{items.filter(i => i.dispatchQty > 0).length}</span></span>
-            <span>Total Quantity: <span className="text-slate-900">{totalQty}</span></span>
-            <span>Total Item Amt: <span className="text-slate-900">{totalItemAmt.toLocaleString()}</span></span>
-            <span>Total Disc: <span className="text-slate-900">{Math.round(totalDisc).toLocaleString()}</span></span>
-            <span>Total Tax: <span className="text-slate-900">{Math.round(totalTax).toLocaleString()}</span></span>
-            <span>Roundoff: <span className="text-slate-900">{roundoff}</span></span>
-            <span className="text-sky-700 flex items-center gap-1 md:border-l border-slate-300 md:pl-4">
-              Total Net: <span className="text-lg tracking-tight font-black">{totalNet.toLocaleString()}</span>
-            </span>
+        {/* Customer Details Strip */}
+        {initialData && (
+          <div className="bg-slate-50/80 border border-slate-200/80 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+              <div>
+                <span className="text-slate-400 font-semibold uppercase text-[10px] mr-1.5">Customer:</span>
+                <span className="font-black text-slate-800">
+                  {initialData.customer_name || initialData.customerName || initialData.details?.basicInfo?.customer || '-'}
+                </span>
+              </div>
+              <div>
+                <span className="text-slate-400 font-semibold uppercase text-[10px] mr-1.5">Mobile:</span>
+                <span className="font-bold text-slate-700">
+                  {initialData.customer_mobile || initialData.customerMobile || initialData.mobile || initialData.details?.basicInfo?.mobile || '-'}
+                </span>
+              </div>
+              <div>
+                <span className="text-slate-400 font-semibold uppercase text-[10px] mr-1.5">Address:</span>
+                <span className="font-semibold text-slate-600">
+                  {initialData.customer_address || initialData.customerAddress || initialData.details?.basicInfo?.address || '-'}
+                </span>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-700 font-black text-[11px]">
+                {initialData.challan_no || initialData.quotationNo || '-'}
+              </span>
+              {initialData.date && (
+                <span className="text-slate-500 font-semibold">{initialData.date}</span>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Action & KPI Summary Cards */}
+        <div className="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3">
+          <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 flex-1">
+            <div className="bg-white px-3 py-2 rounded-xl border border-slate-200/80 shadow-xs">
+              <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Selected</p>
+              <p className="text-base font-black text-slate-800">{items.filter(i => i.dispatchQty > 0).length}</p>
+            </div>
+            <div className="bg-sky-50/40 px-3 py-2 rounded-xl border border-sky-200/80 shadow-xs">
+              <p className="text-[10px] font-bold text-sky-700 uppercase tracking-wider">Total Qty</p>
+              <p className="text-base font-black text-sky-700">{totalQty}</p>
+            </div>
+            <div className="bg-white px-3 py-2 rounded-xl border border-slate-200/80 shadow-xs">
+              <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Item Amt</p>
+              <p className="text-base font-black text-slate-800">₹{totalItemAmt.toLocaleString()}</p>
+            </div>
+            <div className="bg-amber-50/40 px-3 py-2 rounded-xl border border-amber-200/80 shadow-xs">
+              <p className="text-[10px] font-bold text-amber-700 uppercase tracking-wider">Discount</p>
+              <p className="text-base font-black text-amber-700">₹{Math.round(totalDisc).toLocaleString()}</p>
+            </div>
+            <div className="bg-indigo-50/40 px-3 py-2 rounded-xl border border-indigo-200/80 shadow-xs">
+              <p className="text-[10px] font-bold text-indigo-700 uppercase tracking-wider">Tax</p>
+              <p className="text-base font-black text-indigo-700">₹{Math.round(totalTax).toLocaleString()}</p>
+            </div>
+            <div className="bg-emerald-50/50 px-3 py-2 rounded-xl border border-emerald-200/80 shadow-xs">
+              <p className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Total Net</p>
+              <p className="text-base font-black text-emerald-700">₹{totalNet.toLocaleString()}</p>
+            </div>
           </div>
           <div className="flex shrink-0">
             <button
@@ -441,7 +495,8 @@ export default function DispatchFormModal({ isOpen, onClose, initialData, onSave
                   );
                 }
 
-                const rate = Number(item.unitPrice || 0);
+                const matchedInv = (inventoryItems || []).find(i => (i.ItemCode || i.code) === getItemCode(item));
+                const rate = Number(item.unitPrice || item.rate || item.netRate || matchedInv?.MRP || 0);
                 const amount = Number(item.dispatchQty || 0) * rate;
                 const discPct = Number(item.discountPercent || 0);
                 const discAmt = amount * (discPct / 100);
@@ -459,7 +514,7 @@ export default function DispatchFormModal({ isOpen, onClose, initialData, onSave
                 return (
                   <tr key={item.id || idx} className="border-b border-slate-100 hover:bg-sky-50/30 transition-colors">
                     <td className="p-3 text-center text-slate-400">{idx + 1}</td>
-                    <td className="p-3 font-bold text-sky-700">{getItemCode(item)}</td>
+                    <td className="p-3 font-bold text-sky-700 whitespace-nowrap">{getItemCode(item)}</td>
                     <td className="p-3 truncate max-w-[200px]" title={item.description}>{item.description}</td>
                     {showStatusColumn && (
                       <td className="p-3 text-center">
