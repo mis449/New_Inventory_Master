@@ -562,7 +562,7 @@ export default function ItemLinesTable({
         </div>
       ) : (
         /* Unified Table for standard Quotation Mode */
-        <div className="overflow-x-auto pb-52">
+        <div className="overflow-x-auto pb-4">
           <div className={`space-y-2 ${showStatus || showUploadAndRemark ? 'min-w-[1550px]' : 'min-w-[1050px]'}`}>
             {/* Header */}
             <div className={`hidden md:grid gap-2 px-2 text-sm md:text-sm font-bold text-slate-500 uppercase tracking-wider text-center bg-slate-50 py-2 rounded-lg ${

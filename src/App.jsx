@@ -6,6 +6,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import RequireImsPermission from './components/RequireImsPermission';
 import { useAuthStore } from './store/authStore';
 import { initializeStorage } from './utils/storageManager';
+import PageSkeleton from './components/PageSkeleton';
 
 const GlobalSettings = lazy(() => import('./pages/GlobalSettings'));
 const ItemDetails = lazy(() => import('./pages/Master/ItemDetails'));
@@ -40,20 +41,20 @@ function App() {
   return (
     <div className="bg-white min-h-screen">
       <Toaster
-        position="top-right"
-        containerStyle={{ zIndex: 999999, top: 16, right: 16 }}
+        position="top-center"
+        containerStyle={{ zIndex: 999999, top: 20 }}
         toastOptions={{
           duration: 3000,
           style: {
             background: '#ffffff',
             color: '#0f172a',
             border: '1px solid #e2e8f0',
-            borderRadius: '14px',
-            padding: '11px 16px',
+            borderRadius: '16px',
+            padding: '12px 20px',
             fontSize: '13px',
-            fontWeight: '600',
-            boxShadow: '0 12px 28px -6px rgba(15, 23, 42, 0.12), 0 4px 10px -2px rgba(15, 23, 42, 0.05)',
-            maxWidth: '420px',
+            fontWeight: '700',
+            boxShadow: '0 16px 32px -8px rgba(15, 23, 42, 0.16), 0 4px 12px -2px rgba(15, 23, 42, 0.06)',
+            maxWidth: '460px',
           },
           success: {
             style: {
@@ -79,7 +80,7 @@ function App() {
           },
         }}
       />
-      <Suspense fallback={<div className="flex items-center justify-center h-screen text-sm font-semibold text-slate-500">Loading...</div>}>
+      <Suspense fallback={<PageSkeleton />}>
         <Routes>
           <Route path="/login" element={<Login />} />
         <Route path="/" element={<Layout />}>

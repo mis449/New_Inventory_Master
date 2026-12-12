@@ -86,7 +86,7 @@ export default function InventoryHistory() {
   );
 
   const tableHeaders = [
-    "Serial No", "Date", "Transaction Type", "Item Code", "Item Name",
+    "S.No", "Date", "Transaction Type", "Item Code", "Item Name",
     "Category", "Brand", "Unit Price", "Qty", "Total Price", "Remarks", "Actions"
   ];
 

@@ -554,7 +554,9 @@ export default function QuotationList({ onConvertToInvoice, onConvertToChallan, 
                 className="text-sky-700 font-bold hover:text-sky-950 hover:underline cursor-pointer transition-all duration-150 inline-flex items-center gap-1.5"
                 title={`Open Quotation ${item.quotationNo || item._baseNo} in Quotation view`}
               >
-                <span>{item._baseNo || item.quotationNo || '-'}</span>
+                <span className="inline-block px-2.5 py-0.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200/80 font-mono text-xs font-bold tracking-wide">
+                  {item._baseNo || item.quotationNo || '-'}
+                </span>
                 {item._revNo > 0 && (
                   <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-sky-100 text-sky-700 tracking-wide">
                     R{item._revNo}
@@ -563,7 +565,9 @@ export default function QuotationList({ onConvertToInvoice, onConvertToChallan, 
               </button>
             ) : (
               <>
-                <span>{item._baseNo || item.quotationNo || '-'}</span>
+                <span className="inline-block px-2.5 py-0.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200/80 font-mono text-xs font-bold tracking-wide">
+                  {item._baseNo || item.quotationNo || '-'}
+                </span>
                 {item._revNo > 0 && (
                   <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-sky-100 text-sky-700 tracking-wide">
                     R{item._revNo}

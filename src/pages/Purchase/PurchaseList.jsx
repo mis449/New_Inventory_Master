@@ -136,7 +136,11 @@ export default function PurchaseList({ conversionContext, clearConversionContext
       onClick={() => handleView(item)}
       className="hover:bg-teal-50/50 transition-colors border-b border-slate-100 cursor-pointer"
     >
-      <td className="px-4 py-3 text-center text-[15px] text-teal-700 font-black whitespace-nowrap">{item.docNo || '-'}</td>
+      <td className="px-4 py-3 text-left whitespace-nowrap">
+        <span className="inline-block px-2.5 py-0.5 rounded-lg bg-teal-50 text-teal-700 border border-teal-200/80 font-mono text-xs font-bold tracking-wide">
+          {item.docNo || '-'}
+        </span>
+      </td>
       <td className="px-4 py-3 text-center text-[14px] text-slate-700 font-bold whitespace-nowrap">{item.docDate || '-'}</td>
       <td className="px-6 py-4 text-center text-[15px] font-black text-slate-900 whitespace-nowrap min-w-[250px]">{item.vendor || '-'}</td>
       <td className="px-4 py-3 text-center text-[14px] font-bold text-slate-800 whitespace-nowrap">{item.state || '-'}</td>

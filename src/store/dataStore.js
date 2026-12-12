@@ -150,11 +150,15 @@ const useDataStore = create((set, get) => ({
   },
 
   fetchCustomers: async () => {
-    return get().customers || [];
+    const list = readLocalList('ims_customers');
+    set({ customers: list });
+    return list;
   },
 
   fetchVendors: async () => {
-    return get().vendors || [];
+    const list = readLocalList('ims_vendors');
+    set({ vendors: list });
+    return list;
   },
 
   addCustomer: async (customerData) => {

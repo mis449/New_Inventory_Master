@@ -39,7 +39,7 @@ const MOVEMENT_COLORS = ['#0ea5e9', '#f59e0b', '#f43f5e'];
 
 export default function Dasboard() {
   const navigate = useNavigate();
-  const { items, inventorySummary } = useDataStore();
+  const { items, inventorySummary, quotations: storeQuotations } = useDataStore();
 
   const [kpis, setKpis] = useState({
     totalProducts: 0,
@@ -395,6 +395,66 @@ export default function Dasboard() {
               </div>
               <span className="text-sm font-extrabold text-slate-900">{deadStockCounts.dead}</span>
             </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Quotations & Orders Status Charts */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4">
+          <div className="mb-3">
+            <h3 className="text-sm font-bold text-slate-900">Quotations Status</h3>
+            <p className="text-[11px] text-slate-500">Active, Follow Ups, Accepted &amp; Rejected</p>
+          </div>
+          <div className="h-[210px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={[
+                  { name: 'Active', count: (storeQuotations || []).filter(q => !q.status || q.status === 'Active' || q.status === 'Pending').length },
+                  { name: 'Follow Ups', count: (storeQuotations || []).filter(q => q.status === 'Follow Ups').length },
+                  { name: 'Accepted', count: (storeQuotations || []).filter(q => q.status === 'Accepted').length },
+                  { name: 'Rejected', count: (storeQuotations || []).filter(q => q.status === 'Rejected').length },
+                ]}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#64748b' }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#64748b' }} />
+                <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0', fontSize: '12px' }} />
+                <Bar dataKey="count" fill="#0284c7" radius={[8, 8, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4">
+          <div className="mb-3">
+            <h3 className="text-sm font-bold text-slate-900">Orders Status</h3>
+            <p className="text-[11px] text-slate-500">Confirmed, In Progress &amp; Completed</p>
+          </div>
+          <div className="h-[210px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={[
+                    { name: 'Confirmed', value: (storeQuotations || []).filter(q => q.status === 'Confirmed' || q.status === 'Challan Submitted').length },
+                    { name: 'In Progress', value: (storeQuotations || []).filter(q => q.status === 'In Progress').length },
+                    { name: 'Completed', value: (storeQuotations || []).filter(q => q.status === 'Completed' || q.status === 'Final').length },
+                  ]}
+                  cx="50%"
+                  cy="45%"
+                  innerRadius={45}
+                  outerRadius={72}
+                  paddingAngle={4}
+                  dataKey="value"
+                >
+                  <Cell fill="#0ea5e9" />
+                  <Cell fill="#f59e0b" />
+                  <Cell fill="#10b981" />
+                </Pie>
+                <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0', fontSize: '12px' }} />
+                <Legend wrapperStyle={{ fontSize: '12px' }} />
+              </PieChart>
+            </ResponsiveContainer>
           </div>
         </div>
       </div>

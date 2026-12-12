@@ -296,13 +296,13 @@ export default function ClientWalkInList() {
           <UserCheck className="w-12 h-12 text-slate-300 mx-auto" />
           <h3 className="text-lg font-semibold text-slate-700">No Walk-In Records Found</h3>
           <p className="text-sm text-slate-500 max-w-md mx-auto">
-            No client visits match your search criteria or date filters. Click "+ New Walk-In" to record a new visit.
+            
           </p>
           <button
             onClick={handleCreateNew}
             className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white font-medium text-sm rounded-lg hover:bg-blue-700 transition-colors"
           >
-            <Plus className="w-4 h-4" /> Add New Walk-In
+            <Plus className="w-4 h-4" /> Add New
           </button>
         </div>
       ) : (

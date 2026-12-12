@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FormActionButtons } from './StandardButtons';
-import { X } from 'lucide-react';
+import { X, ArrowLeft } from 'lucide-react';
 
 /**
  * ModalForm Component - Premium Redesigned Edition
@@ -48,15 +48,26 @@ const ModalForm = ({
       >
         {/* Header - Clean with Close Button */}
         {!hideHeader && (
-          <div className="px-6 py-4 border-b border-slate-200/80 flex items-center justify-between bg-slate-50/60 flex-shrink-0 z-20">
-            <h2 className="text-sm md:text-base font-bold text-slate-900 tracking-tight">{title}</h2>
-            <button
-              onClick={onClose}
-              className="p-1.5 hover:bg-white text-slate-400 hover:text-slate-700 rounded-xl border border-transparent hover:border-slate-200 transition-all"
-              title="Close"
-            >
-              <X size={18} />
-            </button>
+          <div className="px-6 py-3.5 border-b border-slate-200/80 flex items-center justify-between bg-slate-50/60 flex-shrink-0 z-20">
+            <h2 className="text-sm md:text-base font-bold text-slate-900 tracking-tight truncate">{title}</h2>
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <button
+                type="button"
+                onClick={onClose}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-sky-50 text-slate-700 hover:text-sky-700 border border-slate-200 hover:border-sky-200 text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
+                title="Go Back"
+              >
+                <ArrowLeft size={14} />
+                <span>Back</span>
+              </button>
+              <button
+                onClick={onClose}
+                className="p-1.5 hover:bg-white text-slate-400 hover:text-slate-700 rounded-xl border border-transparent hover:border-slate-200 transition-all"
+                title="Close"
+              >
+                <X size={18} />
+              </button>
+            </div>
           </div>
         )}
 

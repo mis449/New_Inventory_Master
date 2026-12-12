@@ -381,7 +381,14 @@ export default function CatalogModal({ isOpen, onClose, onSubmitCart }) {
   if (!isOpen) return null;
 
   return createPortal(
-    <div className="fixed inset-0 md:left-52 z-[9999] bg-slate-50 flex flex-col shadow-2xl overflow-hidden pt-2">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-[10050] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8 pb-8 overflow-hidden"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-[92vw] h-[76vh] mb-8 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col shadow-2xl overflow-hidden pt-2"
+      >
 
       {/* Top Header Section */}
       <div className="bg-white border-b border-slate-200 px-4 py-3 flex flex-col gap-2.5 shadow-sm z-20 shrink-0">
@@ -481,7 +488,7 @@ export default function CatalogModal({ isOpen, onClose, onSubmitCart }) {
           </button>
         </div>
       </div>
-
+    </div>
     </div>,
     document.body
   );

@@ -16,6 +16,8 @@ import {
 import { fetchCustomersPaginated } from '../../services/customerService';
 import ClientQuotationsView from './ClientQuotationsView';
 import NewCustomerModal from '../QuotationForm/NewCustomerModal';
+import NewVendorModal from '../../components/purchase/NewVendorModal';
+import useDataStore from '../../store/dataStore';
 import toast from 'react-hot-toast';
 
 export default function ClientsPage() {
@@ -39,8 +41,11 @@ export default function ClientsPage() {
     }
   }, [location.state]);
 
-  // New Customer modal
+  // New Customer / Vendor modals & directory tab
+  const [activeDirTab, setActiveDirTab] = useState('clients'); // 'clients' | 'vendors'
   const [isNewCustomerOpen, setIsNewCustomerOpen] = useState(false);
+  const [isNewVendorOpen, setIsNewVendorOpen] = useState(false);
+  const { vendors, fetchVendors } = useDataStore();
 
   // Debounce search input
   useEffect(() => {
@@ -106,15 +111,44 @@ export default function ClientsPage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold mr-1">
+                <button
+                  type="button"
+                  onClick={() => setActiveDirTab('clients')}
+                  className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${
+                    activeDirTab === 'clients' ? 'bg-white text-sky-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Clients ({totalCount})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveDirTab('vendors')}
+                  className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${
+                    activeDirTab === 'vendors' ? 'bg-white text-sky-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Vendors ({(vendors || []).length})
+                </button>
+              </div>
+              {activeDirTab === 'clients' ? (
+                <button
+                  onClick={() => setIsNewCustomerOpen(true)}
+                  className="px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold transition shadow-sm shadow-sky-500/20 flex items-center gap-1.5 cursor-pointer"
+                >
+                  <UserPlus size={14} /> Add Customer
+                </button>
+              ) : (
+                <button
+                  onClick={() => setIsNewVendorOpen(true)}
+                  className="px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold transition shadow-sm shadow-teal-500/20 flex items-center gap-1.5 cursor-pointer"
+                >
+                  <UserPlus size={14} /> Add Vendor
+                </button>
+              )}
               <button
-                onClick={() => setIsNewCustomerOpen(true)}
-                className="px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold transition shadow-sm shadow-sky-500/20 flex items-center gap-1.5 cursor-pointer"
-              >
-                <UserPlus size={14} /> Add Customer
-              </button>
-              <button
-                onClick={loadClients}
+                onClick={() => { loadClients(); if (fetchVendors) fetchVendors(); }}
                 disabled={isLoading}
                 className="p-2 border border-slate-200 text-slate-600 bg-white hover:bg-slate-50 rounded-xl transition shadow-sm cursor-pointer"
                 title="Refresh"
@@ -214,7 +248,45 @@ export default function ClientsPage() {
           {/* Table Container - Fills the rest of the available height and width */}
           <div className="bg-white rounded-2xl shadow-sm border border-slate-100 flex-1 flex flex-col min-h-0 overflow-hidden">
             <div className="flex-1 overflow-y-auto min-h-0">
-              {isLoading ? (
+              {activeDirTab === 'vendors' ? (
+                (() => {
+                  const q = searchQuery.trim().toLowerCase();
+                  const filteredVendors = (vendors || []).filter(v =>
+                    !q ||
+                    (v.name || '').toLowerCase().includes(q) ||
+                    (v.mobile || '').toLowerCase().includes(q) ||
+                    (v.city || '').toLowerCase().includes(q)
+                  );
+                  if (filteredVendors.length === 0) {
+                    return (
+                      <div className="flex flex-col items-center justify-center h-64 text-slate-400 gap-2">
+                        <Building size={38} className="text-slate-300" />
+                        <p className="text-sm font-semibold text-slate-600">No vendors found</p>
+                      </div>
+                    );
+                  }
+                  return (
+                    <table className="w-full text-left border-collapse">
+                      <thead className="bg-slate-50/95 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                        <tr>
+                          <th className="py-3.5 px-6">Vendor Name</th>
+                          <th className="py-3.5 px-6">Mobile</th>
+                          <th className="py-3.5 px-6">City</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 text-xs">
+                        {filteredVendors.map((v, idx) => (
+                          <tr key={v.id || idx} className="hover:bg-teal-50/40 transition-colors">
+                            <td className="py-3 px-6 font-bold text-slate-800">{v.name || '-'}</td>
+                            <td className="py-3 px-6 text-slate-600 font-semibold">{v.mobile || '-'}</td>
+                            <td className="py-3 px-6 text-slate-600">{v.city || '-'}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  );
+                })()
+              ) : isLoading ? (
                 <div className="flex flex-col items-center justify-center h-64 text-slate-400 gap-2">
                   <RefreshCw className="animate-spin text-sky-600" size={26} />
                   <span className="text-xs font-semibold">Loading clients directory...</span>
@@ -346,6 +418,17 @@ export default function ClientsPage() {
           onSave={() => {
             setIsNewCustomerOpen(false);
             loadClients();
+          }}
+        />
+      )}
+
+      {/* Add Vendor Modal */}
+      {isNewVendorOpen && (
+        <NewVendorModal
+          isOpen={isNewVendorOpen}
+          onClose={() => {
+            setIsNewVendorOpen(false);
+            if (fetchVendors) fetchVendors();
           }}
         />
       )}

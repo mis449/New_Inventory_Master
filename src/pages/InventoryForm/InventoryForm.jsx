@@ -169,7 +169,7 @@ export default function InventoryForm() {
 
     if (exportActionType === 'excel') {
       const rows = source.map((s, idx) => ({
-        'Serial No': idx + 1,
+        'S.No': idx + 1,
         'Item Code': s.ItemCode || '',
         'Item Name': s.ItemName || '',
         'Brand': s.BrandName || '',

@@ -124,20 +124,20 @@ export default function ClientWalkInFormModal({ isOpen, onClose, onSuccess, init
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/30 backdrop-blur-md flex items-center justify-center p-4 transition-all duration-300">
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden transform transition-all border border-slate-200">
         {/* Modal Header */}
-        <div className="bg-gradient-to-r from-blue-600 to-indigo-700 px-6 py-4 flex justify-between items-center text-white">
-          <div className="flex items-center space-x-2">
+        <div className="bg-slate-50/60 border-b border-slate-200/80 px-6 py-4 flex justify-between items-center">
+          <div className="flex items-center space-x-2.5">
             {isEditMode ? (
-              <Edit3 className="w-6 h-6 text-blue-200" />
+              <Edit3 className="w-5 h-5 text-sky-600" />
             ) : (
-              <PlusCircle className="w-6 h-6 text-blue-200" />
+              <PlusCircle className="w-5 h-5 text-sky-600" />
             )}
-            <h2 className="text-xl font-bold">
+            <h2 className="text-base font-bold text-slate-900">
               {isEditMode ? `Edit Client Walk-In (${initialData.visit_id})` : 'New Client Walk-In'}
             </h2>
           </div>
           <button
             onClick={onClose}
-            className="text-white hover:bg-white/20 p-1.5 rounded-full transition-colors"
+            className="text-slate-400 hover:text-slate-700 hover:bg-white p-1.5 rounded-xl border border-transparent hover:border-slate-200 transition-colors"
             disabled={submitting}
           >
             <X className="w-5 h-5" />
@@ -290,7 +290,7 @@ export default function ClientWalkInFormModal({ isOpen, onClose, onSuccess, init
             <button
               type="submit"
               disabled={submitting}
-              className="px-5 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm hover:shadow flex items-center gap-2 transition-all disabled:opacity-50"
+              className="px-5 py-2 text-sm font-bold text-white bg-sky-600 hover:bg-sky-700 rounded-xl shadow-sm hover:shadow flex items-center gap-2 transition-all disabled:opacity-50"
             >
               {submitting ? (
                 <>

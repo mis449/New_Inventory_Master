@@ -1494,7 +1494,7 @@ export default function QuotationFormModal({ isOpen, onClose, onSave, initialDat
                   loadingRowAction={loadingRowAction}
                   documentNo={initialData?.quotationNo || initialData?.docNo || ''}
                 />
-                <div className="space-y-4 pt-4">
+                <div className="space-y-3 pt-1">
                   {/* Top row: Brand-Wise Summary & SummaryCard */}
                   <div className="flex flex-col md:flex-row justify-between gap-4 items-stretch">
                     <div className="w-full md:w-2/3 flex flex-col">

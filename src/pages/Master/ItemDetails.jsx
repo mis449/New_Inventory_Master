@@ -554,9 +554,12 @@ export default function ItemDetails() {
     </div>
   );
 
+  const [previewImageItem, setPreviewImageItem] = useState(null);
+  const [activeViewTab, setActiveViewTab] = useState('table'); // 'table' | 'catalog'
+
   const tableHeaders = [
     selectAllCheckbox,
-    "Serial No", "Image", "Item Code", "Item Name", "Brand", "UOM", "Unit Price / MRP", "Opening Stock", "Current Stock",
+    "S.No", "Image", "Item Code", "Item Name", "Brand", "UOM", "Unit Price / MRP", "Opening Stock", "Current Stock",
     ...(showActionsCol ? ["Actions"] : [])
   ];
 
@@ -585,13 +588,23 @@ export default function ItemDetails() {
         </td>
         <td className="px-4 py-3 text-center text-[14px] font-bold text-slate-700 whitespace-nowrap">{globalIdx}</td>
         <td className="px-4 py-3 text-center">
-          {item.Thumbnail ? (
-            <img src={item.Thumbnail} alt={item.ItemName} className="w-11 h-11 rounded-lg object-cover border border-slate-300 mx-auto bg-slate-50 shadow-sm" />
-          ) : (
-            <div className="w-11 h-11 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-500 mx-auto shadow-sm">
-              <ImageIcon size={16} />
-            </div>
-          )}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setPreviewImageItem(item);
+            }}
+            className="mx-auto block cursor-pointer group"
+            title="Click to preview image"
+          >
+            {item.Thumbnail ? (
+              <img src={item.Thumbnail} alt={item.ItemName} className="w-11 h-11 rounded-lg object-cover border border-slate-300 bg-slate-50 shadow-sm group-hover:ring-2 group-hover:ring-sky-400 transition" />
+            ) : (
+              <div className="w-11 h-11 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-500 shadow-sm group-hover:bg-sky-50 group-hover:text-sky-600 group-hover:border-sky-200 transition">
+                <ImageIcon size={16} />
+              </div>
+            )}
+          </button>
         </td>
         <td className="px-4 py-3 text-center text-[15px] text-slate-900 font-black whitespace-nowrap">{item.ItemCode}</td>
         <td className="px-4 py-3 text-justify text-[14px] font-bold text-slate-900 whitespace-normal uppercase min-w-[350px]">{item.ItemName}</td>
@@ -908,9 +921,87 @@ export default function ItemDetails() {
         </div>
       )}
 
+      {/* View Mode Tabs: Item Details Table vs Item Catalog Grid */}
+      <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl w-fit text-xs font-bold shrink-0">
+        <button
+          type="button"
+          onClick={() => setActiveViewTab('table')}
+          className={`px-4 py-1.5 rounded-lg transition cursor-pointer ${
+            activeViewTab === 'table'
+              ? 'bg-white text-sky-700 shadow-xs ring-1 ring-slate-200/70'
+              : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          Item Details ({items.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveViewTab('catalog')}
+          className={`px-4 py-1.5 rounded-lg transition cursor-pointer ${
+            activeViewTab === 'catalog'
+              ? 'bg-white text-sky-700 shadow-xs ring-1 ring-slate-200/70'
+              : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          Item Catalog ({items.length})
+        </button>
+      </div>
+
       {/* Main Content Area using DataTable */}
       <div className="flex-1 min-h-0 bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden flex flex-col relative">
-        {pageError ? (
+        {activeViewTab === 'catalog' ? (
+          <div className="flex-1 overflow-y-auto p-4 bg-slate-50/40">
+            {items.length === 0 ? (
+              <div className="flex flex-col items-center justify-center h-64 text-slate-400 gap-2">
+                <ImageIcon size={36} className="text-slate-300" />
+                <p className="text-sm font-semibold text-slate-600">No catalog items found</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3.5">
+                {items.map((item) => {
+                  const imgSrc = item.Thumbnail || item.ImageURL || item.product_image_url;
+                  const priceVal = Number(item.MRP || item.price || 0);
+                  return (
+                    <div
+                      key={item.ItmID || item.ItemCode}
+                      className="bg-white rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md hover:border-sky-200 transition-all overflow-hidden flex flex-col"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setPreviewImageItem(item)}
+                        className="h-36 w-full bg-slate-50 border-b border-slate-100 flex items-center justify-center p-3 cursor-pointer group"
+                        title="Click to preview image"
+                      >
+                        {imgSrc ? (
+                          <img src={imgSrc} alt={item.ItemName} className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform" />
+                        ) : (
+                          <ImageIcon size={32} className="text-slate-300 group-hover:text-sky-500 transition-colors" />
+                        )}
+                      </button>
+                      <div className="p-3.5 flex-1 flex flex-col justify-between space-y-2">
+                        <div>
+                          <div className="flex items-center justify-between gap-1 mb-1">
+                            <span className="px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200/70 text-[10px] font-black">
+                              {item.ItemCode}
+                            </span>
+                            <span className="text-[10px] font-bold text-slate-500">{item.BrandName || '-'}</span>
+                          </div>
+                          <h4 className="text-xs font-bold text-slate-800 line-clamp-2 leading-snug">
+                            {item.ItemName}
+                          </h4>
+                        </div>
+                        <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+                          <span className="text-sm font-black text-emerald-700">₹{priceVal.toLocaleString('en-IN')}</span>
+                          <span className="text-[10px] font-bold text-slate-500 uppercase">{item.UOM || item.uom || 'PCS'}</span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        ) : pageError ? (
           <div className="p-12 text-center space-y-4">
             <p className="text-red-500 font-semibold">{pageError}</p>
             <button
@@ -1637,6 +1728,49 @@ export default function ItemDetails() {
           </div>
         </div>,
         document.body
+      )}
+
+      {/* Image Preview Modal */}
+      {previewImageItem && (
+        <div
+          onClick={() => setPreviewImageItem(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden"
+          >
+            <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+              <div className="min-w-0">
+                <span className="text-[11px] font-black text-sky-700 uppercase">{previewImageItem.ItemCode}</span>
+                <h3 className="text-sm font-bold text-slate-800 truncate">{previewImageItem.ItemName}</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewImageItem(null)}
+                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-white border border-transparent hover:border-slate-200"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="p-6 flex flex-col items-center justify-center bg-slate-50/40 min-h-[260px]">
+              {previewImageItem.Thumbnail || previewImageItem.ImageURL || previewImageItem.product_image_url ? (
+                <img
+                  src={previewImageItem.Thumbnail || previewImageItem.ImageURL || previewImageItem.product_image_url}
+                  alt={previewImageItem.ItemName}
+                  className="max-h-72 w-auto object-contain rounded-xl shadow-sm"
+                />
+              ) : (
+                <div className="flex flex-col items-center text-slate-400 gap-2">
+                  <div className="w-16 h-16 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center">
+                    <ImageIcon size={28} className="text-slate-300" />
+                  </div>
+                  <p className="text-xs font-semibold">No image uploaded for this product</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
       )}
 
     </div>
