@@ -14,6 +14,7 @@ const ROUTE_TITLES = {
   '/order': { title: 'Orders', subtitle: 'Confirmed customer orders' },
   '/order-summary': { title: 'Order Summary', subtitle: 'Fulfillment & dispatch tracking' },
   '/payments': { title: 'Payments', subtitle: 'Payment progress & collection logs' },
+  '/ledger': { title: 'Ledger Management', subtitle: 'Party, Item, Cash/Bank & Sales/Purchase ledgers' },
   '/item-tracker': { title: 'Item Tracker', subtitle: 'Item-wise ledger & allocation history' },
   '/item-summary': { title: 'Dead Stock', subtitle: 'Stock aging & movement analysis' },
   '/clients': { title: 'Clients', subtitle: 'Customer directory & records' },

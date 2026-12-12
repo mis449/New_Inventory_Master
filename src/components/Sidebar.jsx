@@ -15,6 +15,7 @@ import {
   PackageSearch,
   Package,
   CreditCard,
+  BookOpen,
   Activity,
   ChevronsLeft,
   ChevronsRight
@@ -81,6 +82,7 @@ const Sidebar = ({ isOpen, onClose, isCollapsed = false, onToggleCollapse }) => 
         { key: 'order', path: '/order', icon: ShoppingCart, label: 'Order', count: ordersCount },
         { key: 'order-summary', path: '/order-summary', icon: ClipboardList, label: 'Order Summary' },
         { key: 'payments', path: '/payments', icon: CreditCard, label: 'Payments', count: paymentsCount },
+        { key: 'ledger', path: '/ledger', icon: BookOpen, label: 'Ledger' },
       ],
     },
     {

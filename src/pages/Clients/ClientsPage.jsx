@@ -269,17 +269,17 @@ export default function ClientsPage() {
                     <table className="w-full text-left border-collapse">
                       <thead className="bg-slate-50/95 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
                         <tr>
-                          <th className="py-3.5 px-6">Vendor Name</th>
-                          <th className="py-3.5 px-6">Mobile</th>
-                          <th className="py-3.5 px-6">City</th>
+                          <th className="py-3.5 px-6 text-left">Vendor Name</th>
+                          <th className="py-3.5 px-6 text-left">Mobile</th>
+                          <th className="py-3.5 px-6 text-left">City</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 text-xs">
                         {filteredVendors.map((v, idx) => (
                           <tr key={v.id || idx} className="hover:bg-teal-50/40 transition-colors">
-                            <td className="py-3 px-6 font-bold text-slate-800">{v.name || '-'}</td>
-                            <td className="py-3 px-6 text-slate-600 font-semibold">{v.mobile || '-'}</td>
-                            <td className="py-3 px-6 text-slate-600">{v.city || '-'}</td>
+                            <td className="py-3 px-6 text-left font-bold text-slate-800">{v.name || '-'}</td>
+                            <td className="py-3 px-6 text-left text-slate-600 font-semibold">{v.mobile || '-'}</td>
+                            <td className="py-3 px-6 text-left text-slate-600">{v.city || '-'}</td>
                           </tr>
                         ))}
                       </tbody>

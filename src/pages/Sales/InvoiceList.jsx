@@ -222,7 +222,11 @@ export default function InvoiceList({ conversionContext, clearConversionContext,
       onClick={() => handleView(item)}
       className="hover:bg-sky-50/50 transition-colors border-b border-slate-100 cursor-pointer"
     >
-      <td className="px-4 py-3 text-center text-[15px] text-sky-700 font-black whitespace-nowrap">{item.invoiceNo || '-'}</td>
+      <td className="px-4 py-3 text-center whitespace-nowrap">
+        <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200/80 font-mono font-bold text-xs shadow-2xs">
+          {item.invoiceNo || '-'}
+        </span>
+      </td>
       <td className="px-4 py-3 text-center text-[14px] text-slate-700 font-bold whitespace-nowrap">{item.date || '-'}</td>
       <td className="px-6 py-4 text-center text-[15px] font-black text-slate-900 whitespace-nowrap min-w-[250px]">{item.customerName || '-'}</td>
       <td className="px-4 py-3 text-center text-[14px] font-bold text-slate-800 whitespace-nowrap">{item.state || '-'}</td>

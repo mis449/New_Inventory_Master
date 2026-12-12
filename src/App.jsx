@@ -25,6 +25,7 @@ const QuotationPrintDummyPage = lazy(() => import('./pages/QuotationForm/Quotati
 const PaymentsPage = lazy(() => import('./pages/Payments/PaymentsPage'));
 const TotoMissedImagesViewer = lazy(() => import('./pages/Master/TotoMissedImagesViewer'));
 const BulkPriceUpdatePage = lazy(() => import('./pages/Master/BulkPriceUpdatePage'));
+const LedgerPage = lazy(() => import('./pages/Ledger/LedgerPage'));
 const Login = lazy(() => import('./pages/Login'));
 
 const IndexRedirect = () => {
@@ -100,6 +101,7 @@ function App() {
             <Route path="item-summary" element={<ItemSummary />} />
             <Route path="client-walk-in" element={<ClientWalkInList />} />
             <Route path="payments" element={<PaymentsPage />} />
+            <Route path="ledger" element={<LedgerPage />} />
             <Route path="test-pdf" element={<QuotationPrintDummyPage />} />
             <Route path="toto-missed-images" element={<TotoMissedImagesViewer />} />
           </Route>

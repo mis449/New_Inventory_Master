@@ -1,5 +1,5 @@
  import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { Plus, Trash2, FileText, Image as ImageIcon, Copy, Box, Move, Tag, Edit, X, Upload, Clipboard, Loader2, Download, MoreVertical, ArrowUp, ArrowDown } from 'lucide-react';
+import { Plus, Trash2, FileText, Image as ImageIcon, Copy, Box, Move, Tag, Edit, X, Upload, Clipboard, Loader2, Download, MoreVertical, ArrowUp, ArrowDown, Eye } from 'lucide-react';
 
 import toast from 'react-hot-toast';
 import useDataStore from '../../store/dataStore';
@@ -562,7 +562,7 @@ export default function ItemLinesTable({
         </div>
       ) : (
         /* Unified Table for standard Quotation Mode */
-        <div className="overflow-x-auto pb-4">
+        <div className="overflow-x-auto pb-36">
           <div className={`space-y-2 ${showStatus || showUploadAndRemark ? 'min-w-[1550px]' : 'min-w-[1050px]'}`}>
             {/* Header */}
             <div className={`hidden md:grid gap-2 px-2 text-sm md:text-sm font-bold text-slate-500 uppercase tracking-wider text-center bg-slate-50 py-2 rounded-lg ${
@@ -868,6 +868,9 @@ const ItemRow = React.memo(({
       }, 0);
     }
     currentStockQty = Number((Number(card.current_qty) - pendingSiblingQty).toFixed(1));
+  } else if (matchedInventoryItem && (matchedInventoryItem.ClosingQty !== undefined || matchedInventoryItem.CurrentStock !== undefined || matchedInventoryItem.current_qty !== undefined || matchedInventoryItem.stock !== undefined)) {
+    const liveStock = matchedInventoryItem.ClosingQty ?? matchedInventoryItem.CurrentStock ?? matchedInventoryItem.current_qty ?? matchedInventoryItem.stock;
+    currentStockQty = Number(liveStock) || 0;
   } else if (item.stock !== undefined && item.stock !== null && !isNaN(Number(item.stock))) {
     currentStockQty = Number(item.stock);
   }
@@ -1352,10 +1355,38 @@ const ItemRow = React.memo(({
           </div>
           <div className="col-span-1 md:col-span-2 space-y-1 text-center md:text-center">
             <div className="md:hidden text-sm md:text-sm font-bold text-slate-500 uppercase">Upload Image</div>
-            <label className="flex items-center justify-center cursor-pointer w-full border border-slate-200 text-sm md:text-sm px-2 rounded outline-none h-[30px] bg-sky-50 text-sky-700 hover:bg-sky-100 font-bold transition-colors">
-              <span className="truncate">{item.image ? item.image.name : 'Upload Image'}</span>
-              <input type="file" accept="image/*" onChange={(e) => handleItemChange(item.id, 'image', e.target.files[0])} className="hidden" />
-            </label>
+            <div className="flex items-center gap-1">
+              <label className="flex items-center justify-center cursor-pointer flex-1 min-w-0 border border-slate-200 text-sm md:text-sm px-2 rounded outline-none h-[30px] bg-sky-50 text-sky-700 hover:bg-sky-100 font-bold transition-colors">
+                <span className="truncate">{item.image ? (item.image.name || 'Image') : 'Upload Image'}</span>
+                <input type="file" accept="image/*" onChange={(e) => handleItemChange(item.id, 'image', e.target.files[0])} className="hidden" />
+              </label>
+              {item.image && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const url =
+                      typeof item.image === 'string'
+                        ? item.image
+                        : item.image instanceof Blob
+                        ? URL.createObjectURL(item.image)
+                        : item.image?.url || item.image?.preview || '';
+                    if (url) {
+                      window.dispatchEvent(
+                        new CustomEvent('ims-preview-uploaded-image', {
+                          detail: { url, title: item.image?.name || item.itemCode || 'Uploaded Image' },
+                        })
+                      );
+                    } else {
+                      toast.error('Image preview not available — please re-upload');
+                    }
+                  }}
+                  className="h-[30px] w-[30px] flex items-center justify-center rounded border border-sky-200 bg-white hover:bg-sky-50 text-sky-600 flex-shrink-0 transition cursor-pointer"
+                  title="View Uploaded Image"
+                >
+                  <Eye size={14} />
+                </button>
+              )}
+            </div>
           </div>
         </>
       )}

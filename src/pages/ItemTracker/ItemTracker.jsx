@@ -1264,14 +1264,14 @@ export default function ItemTracker() {
           {/* Timeline / Data Table */}
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
             <div className="overflow-x-auto overflow-y-auto max-h-[60vh]">
-              <table className="w-full text-center text-sm">
+              <table className="w-full text-left text-sm">
                 <thead className="sticky top-0 z-10">
                   <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase tracking-wider text-xs">
-                    <th className="px-6 py-4 text-center">Date</th>
-                    <th className="px-6 py-4 text-center">Type</th>
-                    <th className="px-6 py-4 text-center">Party</th>
-                    <th className="px-6 py-4 text-center">Qty</th>
-                    <th className="px-6 py-4 text-center">Remarks/Ref</th>
+                    <th className="px-6 py-4 text-left">Date</th>
+                    <th className="px-6 py-4 text-left">Type</th>
+                    <th className="px-6 py-4 text-left">Party</th>
+                    <th className="px-6 py-4 text-left">Qty</th>
+                    <th className="px-6 py-4 text-left">Remarks/Ref</th>
                   </tr>
                 </thead>
                  <tbody className="divide-y divide-slate-100">
@@ -1298,24 +1298,24 @@ export default function ItemTracker() {
                       
                       return (
                         <tr key={idx} className="hover:bg-slate-50/50 transition-colors">
-                          <td className="px-6 py-3 whitespace-nowrap text-slate-600 font-medium text-center">
+                          <td className="px-6 py-3 whitespace-nowrap text-slate-600 font-medium text-left">
                             {tx.date ? format(new Date(tx.date), 'dd-MMM-yyyy') : '-'}
                           </td>
-                          <td className="px-4 py-3 whitespace-nowrap text-center">
+                          <td className="px-4 py-3 whitespace-nowrap text-left">
                             <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${badgeColor}`}>
                               {typeL === 'stock in' ? 'Stock Adjustment' : (tx.type || 'Unknown')}
                             </span>
                           </td>
-                          <td className="px-4 py-3 text-center">
+                          <td className="px-4 py-3 text-left">
                             <div className="font-semibold text-slate-800 text-sm">{tx.vendorName || '-'}</div>
-                            {tx.itemName && <div className="text-slate-400 text-xs mt-0.5 truncate max-w-[180px] mx-auto">{tx.itemName}</div>}
+                            {tx.itemName && <div className="text-slate-400 text-xs mt-0.5 truncate max-w-[180px]">{tx.itemName}</div>}
                           </td>
-                          <td className="px-4 py-3 text-center">
+                          <td className="px-4 py-3 text-left">
                             <span className="font-bold text-slate-800 text-sm">
                               {tx.qty !== undefined && tx.qty !== null ? tx.qty : 0}
                             </span>
                           </td>
-                          <td className="px-4 py-3 text-center">
+                          <td className="px-4 py-3 text-left">
                             <span className="text-sky-600 font-semibold text-xs bg-sky-50 px-2 py-1 rounded">
                               {tx.remarks || '-'}
                             </span>

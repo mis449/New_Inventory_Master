@@ -1,0 +1,351 @@
+-- ============================================================================
+-- PAREKH GALLERIUM IMS — NORMALIZED SUPABASE (POSTGRESQL) SCHEMA (NO JSON)
+-- All tables use `new_` prefix with relational parent-child structure.
+-- ============================================================================
+
+-- 1. MASTER & CATALOG
+CREATE TABLE IF NOT EXISTS new_items (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  item_code TEXT UNIQUE NOT NULL,
+  item_name TEXT NOT NULL,
+  brand TEXT,
+  category TEXT,
+  sub_category TEXT,
+  series TEXT,
+  finish TEXT,
+  hsn_code TEXT,
+  uom TEXT DEFAULT 'PCS',
+  mrp NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  purchase_price NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  opening_qty NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  stock_qty NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  min_stock_level NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  image_url TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS new_inventory_transactions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  item_code TEXT NOT NULL REFERENCES new_items(item_code) ON UPDATE CASCADE,
+  tx_type TEXT NOT NULL CHECK (tx_type IN ('Purchase', 'Sales', 'Purchase Return', 'Return Memo', 'Adjustment')),
+  qty NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  reference_no TEXT,
+  party_name TEXT,
+  tx_date DATE NOT NULL DEFAULT CURRENT_DATE,
+  remarks TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS new_bulk_price_update_logs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  update_type TEXT NOT NULL DEFAULT 'direct',
+  file_name TEXT,
+  items_updated_count INTEGER NOT NULL DEFAULT 0,
+  updated_by TEXT,
+  remarks TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE OR REPLACE VIEW new_inventory_summary AS
+SELECT
+  i.item_code,
+  i.item_name,
+  i.brand,
+  i.opening_qty,
+  COALESCE(SUM(CASE WHEN t.tx_type = 'Purchase' THEN t.qty ELSE 0 END), 0) AS purchase_qty,
+  COALESCE(SUM(CASE WHEN t.tx_type = 'Sales' THEN t.qty ELSE 0 END), 0) AS sales_qty,
+  COALESCE(SUM(CASE WHEN t.tx_type = 'Purchase Return' THEN t.qty ELSE 0 END), 0) AS purchase_return_qty,
+  COALESCE(SUM(CASE WHEN t.tx_type = 'Return Memo' THEN t.qty ELSE 0 END), 0) AS sales_return_qty,
+  COALESCE(SUM(CASE WHEN t.tx_type = 'Adjustment' THEN t.qty ELSE 0 END), 0) AS adjustment_qty,
+  (
+    i.opening_qty
+    + COALESCE(SUM(CASE WHEN t.tx_type = 'Purchase' THEN t.qty ELSE 0 END), 0)
+    - COALESCE(SUM(CASE WHEN t.tx_type = 'Sales' THEN t.qty ELSE 0 END), 0)
+    - COALESCE(SUM(CASE WHEN t.tx_type = 'Purchase Return' THEN t.qty ELSE 0 END), 0)
+    + COALESCE(SUM(CASE WHEN t.tx_type = 'Return Memo' THEN t.qty ELSE 0 END), 0)
+    + COALESCE(SUM(CASE WHEN t.tx_type = 'Adjustment' THEN t.qty ELSE 0 END), 0)
+  ) AS closing_qty,
+  MAX(CASE WHEN t.tx_type = 'Sales' THEN t.tx_date END) AS last_sale_date
+FROM new_items i
+LEFT JOIN new_inventory_transactions t ON t.item_code = i.item_code
+GROUP BY i.item_code, i.item_name, i.brand, i.opening_qty;
+
+-- 2. CLIENTS, VENDORS & WALK-IN
+CREATE TABLE IF NOT EXISTS new_customers (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  mobile TEXT,
+  email TEXT,
+  address TEXT,
+  city TEXT,
+  state TEXT,
+  area_pin_code TEXT,
+  gstin TEXT,
+  sales_person TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS new_vendors (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  mobile TEXT,
+  email TEXT,
+  address TEXT,
+  city TEXT,
+  state TEXT,
+  gstin TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS new_client_walk_ins (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  visit_id TEXT UNIQUE NOT NULL,
+  client_name TEXT NOT NULL,
+  mobile TEXT NOT NULL,
+  visit_date DATE NOT NULL DEFAULT CURRENT_DATE,
+  attended_by TEXT,
+  site_stage TEXT,
+  architect_name TEXT,
+  site_address TEXT,
+  client_requirement TEXT,
+  status TEXT NOT NULL DEFAULT 'Follow Up',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 3. QUOTATIONS & ORDERS (PARENT + CHILD, NO JSON)
+CREATE TABLE IF NOT EXISTS new_quotations (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  quotation_no TEXT UNIQUE NOT NULL,
+  type_of_quotation TEXT,
+  customer_id UUID REFERENCES new_customers(id) ON DELETE SET NULL,
+  customer_name TEXT NOT NULL,
+  customer_mobile TEXT,
+  customer_address TEXT,
+  state TEXT,
+  sales_person TEXT,
+  sales_no TEXT,
+  quotation_person TEXT,
+  quotation_mobile TEXT,
+  quotation_date DATE NOT NULL DEFAULT CURRENT_DATE,
+  expected_delivery_date DATE,
+  status TEXT NOT NULL DEFAULT 'Active',
+  gross_amount NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  discount_amount NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  tax_amount NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  freight_amount NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  total_amount NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS new_quotation_items (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  quotation_id UUID NOT NULL REFERENCES new_quotations(id) ON DELETE CASCADE,
+  row_order INTEGER NOT NULL DEFAULT 0,
+  row_type TEXT NOT NULL DEFAULT 'item' CHECK (row_type IN ('item', 'section', 'subsection')),
+  item_code TEXT,
+  description TEXT,
+  qty NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  dispatched_qty NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  unit_price NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  disc_pct NUMERIC(6, 2) NOT NULL DEFAULT 0,
+  add_disc_pct NUMERIC(6, 2) NOT NULL DEFAULT 0,
+  tax_pct NUMERIC(6, 2) NOT NULL DEFAULT 0,
+  net_rate NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  net_amt NUMERIC(12, 2) NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS new_allocations (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  quotation_no TEXT NOT NULL REFERENCES new_quotations(quotation_no) ON DELETE CASCADE,
+  item_code TEXT NOT NULL REFERENCES new_items(item_code) ON UPDATE CASCADE,
+  customer_name TEXT,
+  allocated_qty NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  challan_qty NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  invoiced_qty NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  rate NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'Allocated',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 4. CHALLAN, BILLING MEMO (INVOICE) & RETURN MEMO
+CREATE TABLE IF NOT EXISTS new_challans (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  challan_no TEXT UNIQUE NOT NULL,
+  quotation_no TEXT REFERENCES new_quotations(quotation_no) ON DELETE SET NULL,
+  customer_name TEXT NOT NULL,
+  customer_mobile TEXT,
+  customer_address TEXT,
+  challan_date DATE NOT NULL DEFAULT CURRENT_DATE,
+  status TEXT NOT NULL DEFAULT 'Active',
+  total_amount NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS new_challan_items (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  challan_id UUID NOT NULL REFERENCES new_challans(id) ON DELETE CASCADE,
+  item_code TEXT NOT NULL,
+  description TEXT,
+  qty NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  dispatched_qty NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  rate NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  net_amt NUMERIC(12, 2) NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS new_invoices (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  invoice_no TEXT UNIQUE NOT NULL,
+  quotation_no TEXT REFERENCES new_quotations(quotation_no) ON DELETE SET NULL,
+  challan_no TEXT REFERENCES new_challans(challan_no) ON DELETE SET NULL,
+  customer_name TEXT NOT NULL,
+  customer_mobile TEXT,
+  customer_address TEXT,
+  invoice_date DATE NOT NULL DEFAULT CURRENT_DATE,
+  total_amount NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS new_invoice_items (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  invoice_id UUID NOT NULL REFERENCES new_invoices(id) ON DELETE CASCADE,
+  item_code TEXT NOT NULL,
+  description TEXT,
+  qty NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  rate NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  disc_pct NUMERIC(6, 2) NOT NULL DEFAULT 0,
+  tax_pct NUMERIC(6, 2) NOT NULL DEFAULT 0,
+  net_amt NUMERIC(12, 2) NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS new_sales_returns (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  return_no TEXT UNIQUE NOT NULL,
+  invoice_no TEXT REFERENCES new_invoices(invoice_no) ON DELETE SET NULL,
+  customer_name TEXT NOT NULL,
+  return_date DATE NOT NULL DEFAULT CURRENT_DATE,
+  total_amount NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS new_sales_return_items (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  return_id UUID NOT NULL REFERENCES new_sales_returns(id) ON DELETE CASCADE,
+  item_code TEXT NOT NULL,
+  description TEXT,
+  qty NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  rate NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  net_amt NUMERIC(12, 2) NOT NULL DEFAULT 0
+);
+
+-- 5. PURCHASE & PURCHASE RETURN
+CREATE TABLE IF NOT EXISTS new_purchases (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  doc_no TEXT UNIQUE NOT NULL,
+  bill_no TEXT,
+  bill_date DATE,
+  vendor_id UUID REFERENCES new_vendors(id) ON DELETE SET NULL,
+  vendor_name TEXT NOT NULL,
+  state TEXT,
+  mobile TEXT,
+  doc_date DATE NOT NULL DEFAULT CURRENT_DATE,
+  total_amount NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  ac_post NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'Received',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS new_purchase_items (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  purchase_id UUID NOT NULL REFERENCES new_purchases(id) ON DELETE CASCADE,
+  item_code TEXT NOT NULL,
+  item_name TEXT,
+  qty NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  rate NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  tax_pct NUMERIC(6, 2) NOT NULL DEFAULT 0,
+  net_amt NUMERIC(12, 2) NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS new_purchase_returns (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  return_no TEXT UNIQUE NOT NULL,
+  purchase_doc_no TEXT REFERENCES new_purchases(doc_no) ON DELETE SET NULL,
+  vendor_name TEXT NOT NULL,
+  return_date DATE NOT NULL DEFAULT CURRENT_DATE,
+  total_amount NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS new_purchase_return_items (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  return_id UUID NOT NULL REFERENCES new_purchase_returns(id) ON DELETE CASCADE,
+  item_code TEXT NOT NULL,
+  item_name TEXT,
+  qty NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  rate NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  net_amt NUMERIC(12, 2) NOT NULL DEFAULT 0
+);
+
+-- 6. PAYMENTS & LEDGER
+CREATE TABLE IF NOT EXISTS new_quotation_payment_progress (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  quotation_no TEXT UNIQUE NOT NULL REFERENCES new_quotations(quotation_no) ON DELETE CASCADE,
+  client_name TEXT,
+  client_contact TEXT,
+  contact_person_name TEXT,
+  contact_person_number TEXT,
+  negotiated_amount NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  total_invoiced_amount NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  advance_amount NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  payment_amount NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  total_payment_made NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  balance NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'Pending',
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS new_payment_logs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  quotation_no TEXT NOT NULL REFERENCES new_quotations(quotation_no) ON DELETE CASCADE,
+  client_name TEXT,
+  client_contact TEXT,
+  contact_person_name TEXT,
+  contact_person_number TEXT,
+  payment_amount NUMERIC(12, 2) NOT NULL DEFAULT 0,
+  payment_mode TEXT,
+  is_advance BOOLEAN NOT NULL DEFAULT FALSE,
+  follow_up_by TEXT,
+  remarks TEXT,
+  payment_timestamp TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 7. AUTH & GLOBAL SETTINGS
+CREATE TABLE IF NOT EXISTS new_users (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  user_name TEXT UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('admin', 'user')),
+  department TEXT,
+  email TEXT,
+  status TEXT NOT NULL DEFAULT 'Active' CHECK (status IN ('Active', 'Inactive')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS new_user_page_permissions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES new_users(id) ON DELETE CASCADE,
+  page_key TEXT NOT NULL,
+  can_show BOOLEAN NOT NULL DEFAULT TRUE,
+  can_read BOOLEAN NOT NULL DEFAULT TRUE,
+  can_write BOOLEAN NOT NULL DEFAULT FALSE,
+  can_edit BOOLEAN NOT NULL DEFAULT FALSE,
+  can_delete BOOLEAN NOT NULL DEFAULT FALSE,
+  UNIQUE (user_id, page_key)
+);
+
+-- INDEXES FOR FAST QUERIES
+CREATE INDEX IF NOT EXISTS idx_new_tx_item_code ON new_inventory_transactions(item_code);
+CREATE INDEX IF NOT EXISTS idx_new_quot_items_qid ON new_quotation_items(quotation_id);
+CREATE INDEX IF NOT EXISTS idx_new_alloc_qno ON new_allocations(quotation_no);
+CREATE INDEX IF NOT EXISTS idx_new_pay_logs_qno ON new_payment_logs(quotation_no);

@@ -23,14 +23,6 @@ export default function SalesHeader({
       {/* Top Line */}
       <div className="flex justify-between items-center mb-2">
         <h1 className="text-xl font-bold text-slate-800">{title}</h1>
-        <button 
-          type="button" 
-          onClick={onDiscard} 
-          disabled={isSubmitting}
-          className="text-rose-500 hover:bg-rose-50 border border-rose-200 px-3 py-1 rounded text-xs font-bold transition flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          <X size={14} /> Discard
-        </button>
       </div>
 
       {/* Action Line */}
@@ -52,13 +44,21 @@ export default function SalesHeader({
           </select>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-nowrap">
+          <button 
+            type="button" 
+            onClick={onDiscard} 
+            disabled={isSubmitting}
+            className="text-rose-600 bg-rose-50/70 hover:bg-rose-100 border border-rose-200/80 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 whitespace-nowrap active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+          >
+            <X size={14} /> Discard
+          </button>
           {onSaveAsNew && (
             <button 
               type="button" 
               onClick={onSaveAsNew}
               disabled={isSubmitting}
-              className="text-xs font-bold bg-emerald-600 text-white border border-emerald-700 px-4 py-1.5 rounded flex items-center gap-1 hover:bg-emerald-700 transition shadow-sm mr-1 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="text-xs font-bold bg-emerald-600 text-white border border-emerald-700 px-4 py-1.5 rounded-xl flex items-center gap-1.5 hover:bg-emerald-700 transition-all shadow-sm whitespace-nowrap active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               {isSubmitting ? (
                 <>
@@ -75,7 +75,7 @@ export default function SalesHeader({
               type="button" 
               onClick={onSaveForm}
               disabled={isSubmitting}
-              className={`text-xs font-bold bg-sky-600 text-white border border-sky-700 px-4 py-1.5 rounded flex items-center gap-1.5 transition shadow-sm mr-2 ${
+              className={`text-xs font-bold bg-sky-600 text-white border border-sky-700 px-4 py-1.5 rounded-xl flex items-center gap-1.5 transition-all shadow-sm whitespace-nowrap active:scale-95 ${
                 isSubmitting ? 'opacity-70 cursor-not-allowed bg-sky-700' : 'hover:bg-sky-700 cursor-pointer'
               }`}
             >
