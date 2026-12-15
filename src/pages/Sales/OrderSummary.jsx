@@ -96,7 +96,11 @@ export default function OrderSummary() {
   const orderItems = useMemo(() => {
     if (!selectedCustomer || quotations.length === 0) return [];
 
-    const customerOrders = quotations.filter(q => q.customerName === selectedCustomer || !q.customerName);
+    const targetCust = selectedCustomer.trim().toLowerCase();
+    const customerOrders = quotations.filter(q => {
+      const qCust = (q.customerName || q.customer || q.details?.basicInfo?.customer || '').toString().trim().toLowerCase();
+      return qCust === targetCust || !qCust;
+    });
     
     const allItems = [];
     

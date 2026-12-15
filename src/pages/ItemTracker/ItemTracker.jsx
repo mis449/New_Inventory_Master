@@ -662,33 +662,21 @@ export default function ItemTracker() {
       ? Number(summaryCardRow.opening_qty)
       : (itemDetails ? Number(itemDetails.opening_qty ?? itemDetails.OpeningQty ?? itemDetails.openingQty ?? 0) : 0);
 
-    const purchaseQtyVal = summaryCardRow?.purchase_qty !== undefined && summaryCardRow?.purchase_qty !== null
-      ? Number(summaryCardRow.purchase_qty)
-      : (dbSummary.purchase_qty !== undefined ? Number((dbSummary.purchase_qty || 0).toFixed(1)) : totalPurchased);
+    const purchaseQtyVal = Number(summaryCardRow?.purchase_qty || 0) || Number((dbSummary.purchase_qty || 0).toFixed(1)) || totalPurchased;
 
-    const salesQtyVal = summaryCardRow?.sales_qty !== undefined && summaryCardRow?.sales_qty !== null
-      ? Number(summaryCardRow.sales_qty)
-      : (dbSummary.sales_qty !== undefined ? Number((dbSummary.sales_qty || 0).toFixed(1)) : totalSold);
+    const salesQtyVal = Number(summaryCardRow?.sales_qty || 0) || Number((dbSummary.sales_qty || 0).toFixed(1)) || totalSold;
 
-    const purchaseReturnQtyVal = summaryCardRow?.purchase_return_qty !== undefined && summaryCardRow?.purchase_return_qty !== null
-      ? Number(summaryCardRow.purchase_return_qty)
-      : (dbSummary.purchase_return_qty !== undefined ? Number((dbSummary.purchase_return_qty || 0).toFixed(1)) : 0);
+    const purchaseReturnQtyVal = Number(summaryCardRow?.purchase_return_qty || 0) || Number((dbSummary.purchase_return_qty || 0).toFixed(1)) || 0;
 
-    const salesReturnQtyVal = summaryCardRow?.sales_return_qty !== undefined && summaryCardRow?.sales_return_qty !== null
-      ? Number(summaryCardRow.sales_return_qty)
-      : (dbSummary.sales_return_qty !== undefined ? Number((dbSummary.sales_return_qty || 0).toFixed(1)) : 0);
+    const salesReturnQtyVal = Number(summaryCardRow?.sales_return_qty || 0) || Number((dbSummary.sales_return_qty || 0).toFixed(1)) || 0;
 
-    const stockInQtyVal = summaryCardRow?.stock_in_qty !== undefined && summaryCardRow?.stock_in_qty !== null
-      ? Number(summaryCardRow.stock_in_qty)
-      : (dbSummary.stock_in_qty !== undefined ? Number((dbSummary.stock_in_qty || 0).toFixed(1)) : totalStockIn);
+    const stockInQtyVal = Number(summaryCardRow?.stock_in_qty || 0) || Number((dbSummary.stock_in_qty || 0).toFixed(1)) || totalStockIn;
 
     const allocatedQtyVal = summaryCardRow?.allocated_qty !== undefined && summaryCardRow?.allocated_qty !== null
       ? Number(summaryCardRow.allocated_qty)
       : (dbSummary.allocated_qty !== undefined ? Number((dbSummary.allocated_qty || 0).toFixed(1)) : 0);
 
-    const currentStockVal = summaryCardRow?.current_qty !== undefined && summaryCardRow?.current_qty !== null
-      ? Number(summaryCardRow.current_qty)
-      : (itemDetails ? Number((openingStockVal + (dbSummary.closing_qty || 0) - allocatedQtyVal).toFixed(1)) : 0);
+    const currentStockVal = Number((openingStockVal + purchaseQtyVal + stockInQtyVal + salesReturnQtyVal - salesQtyVal - purchaseReturnQtyVal - allocatedQtyVal).toFixed(1));
 
     return {
       history: filtered,
@@ -916,12 +904,12 @@ export default function ItemTracker() {
           type: 'Stock In',
           itemCode: row.item_code,
           itemName: row.item_name || '',
-          vendorName: row.added_by || '',
+          vendorName: typeof row.added_by === 'object' ? (row.added_by?.name || row.added_by?.user_name || 'Admin') : (row.added_by || ''),
           qty: Number(row.qty) || 0,
           remarks: row.remark || row.reference || ''
         }]);
       }
-      if (selectedItemCode) {
+      if (selectedItemCode && typeof fetchItemSummaryCard === 'function') {
         fetchItemSummaryCard(selectedItemCode).then(cardRow => {
           if (cardRow) setSummaryCardRow(cardRow);
         });
@@ -1156,7 +1144,7 @@ export default function ItemTracker() {
             {/* Opening Qty */}
             <div className="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200/80 hover:border-slate-300 hover:shadow-md transition-all flex flex-col justify-between">
               <div className="flex items-center justify-between gap-1.5 mb-2">
-                <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wider truncate">Opening Qty</span>
+                <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wider leading-tight">Opening Qty</span>
                 <div className="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center flex-shrink-0">
                   <Layers size={14} />
                 </div>
@@ -1167,7 +1155,7 @@ export default function ItemTracker() {
             {/* Purchase Qty */}
             <div className="bg-emerald-50/40 p-3.5 rounded-2xl shadow-sm border border-emerald-200/80 hover:border-emerald-300 hover:shadow-md transition-all flex flex-col justify-between">
               <div className="flex items-center justify-between gap-1.5 mb-2">
-                <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider truncate">Purchase Qty</span>
+                <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider leading-tight">Purchase Qty</span>
                 <div className="w-7 h-7 rounded-lg bg-emerald-100/80 text-emerald-600 flex items-center justify-center flex-shrink-0">
                   <TrendingUp size={14} />
                 </div>
@@ -1178,7 +1166,7 @@ export default function ItemTracker() {
             {/* Stock Adj. Qty */}
             <div className="bg-indigo-50/40 p-3.5 rounded-2xl shadow-sm border border-indigo-200/80 hover:border-indigo-300 hover:shadow-md transition-all flex flex-col justify-between">
               <div className="flex items-center justify-between gap-1.5 mb-2">
-                <span className="text-[10px] font-bold text-indigo-700 uppercase tracking-wider truncate" title="Stock Adjustment Qty">Stock Adj. Qty</span>
+                <span className="text-[10px] font-bold text-indigo-700 uppercase tracking-wider leading-tight" title="Stock Adjustment Qty">Stock Adj. Qty</span>
                 <div className="w-7 h-7 rounded-lg bg-indigo-100/80 text-indigo-600 flex items-center justify-center flex-shrink-0">
                   <PackagePlus size={14} />
                 </div>
@@ -1189,7 +1177,7 @@ export default function ItemTracker() {
             {/* Sales Qty */}
             <div className="bg-rose-50/40 p-3.5 rounded-2xl shadow-sm border border-rose-200/80 hover:border-rose-300 hover:shadow-md transition-all flex flex-col justify-between">
               <div className="flex items-center justify-between gap-1.5 mb-2">
-                <span className="text-[10px] font-bold text-rose-700 uppercase tracking-wider truncate">Sales Qty</span>
+                <span className="text-[10px] font-bold text-rose-700 uppercase tracking-wider leading-tight">Sales Qty</span>
                 <div className="w-7 h-7 rounded-lg bg-rose-100/80 text-rose-600 flex items-center justify-center flex-shrink-0">
                   <TrendingDown size={14} />
                 </div>
@@ -1200,7 +1188,7 @@ export default function ItemTracker() {
             {/* Purchase Return Qty */}
             <div className="bg-amber-50/40 p-3.5 rounded-2xl shadow-sm border border-amber-200/80 hover:border-amber-300 hover:shadow-md transition-all flex flex-col justify-between">
               <div className="flex items-center justify-between gap-1.5 mb-2">
-                <span className="text-[10px] font-bold text-amber-700 uppercase tracking-wider truncate">Pur Return Qty</span>
+                <span className="text-[10px] font-bold text-amber-700 uppercase tracking-wider leading-tight">Pur Return Qty</span>
                 <div className="w-7 h-7 rounded-lg bg-amber-100/80 text-amber-600 flex items-center justify-center flex-shrink-0">
                   <TrendingDown size={14} />
                 </div>
@@ -1211,7 +1199,7 @@ export default function ItemTracker() {
             {/* Sales Return Qty */}
             <div className="bg-teal-50/40 p-3.5 rounded-2xl shadow-sm border border-teal-200/80 hover:border-teal-300 hover:shadow-md transition-all flex flex-col justify-between">
               <div className="flex items-center justify-between gap-1.5 mb-2">
-                <span className="text-[10px] font-bold text-teal-700 uppercase tracking-wider truncate">Return Memo</span>
+                <span className="text-[10px] font-bold text-teal-700 uppercase tracking-wider leading-tight">Return Memo</span>
                 <div className="w-7 h-7 rounded-lg bg-teal-100/80 text-teal-600 flex items-center justify-center flex-shrink-0">
                   <TrendingUp size={14} />
                 </div>
@@ -1222,7 +1210,7 @@ export default function ItemTracker() {
             {/* Allocated Qty */}
             <div className="bg-purple-50/40 p-3.5 rounded-2xl shadow-sm border border-purple-200/80 hover:border-purple-300 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between" onClick={() => setIsAllocationsModalOpen(true)}>
               <div className="flex items-center justify-between gap-1.5 mb-2">
-                <span className="text-[10px] font-bold text-purple-700 uppercase tracking-wider truncate">Allocated Qty</span>
+                <span className="text-[10px] font-bold text-purple-700 uppercase tracking-wider leading-tight">Allocated Qty</span>
                 <div className="w-7 h-7 rounded-lg bg-purple-100/80 text-purple-600 flex items-center justify-center flex-shrink-0">
                   <Layers size={14} />
                 </div>
@@ -1233,7 +1221,7 @@ export default function ItemTracker() {
             {/* Current Qty */}
             <div className="bg-sky-50/40 p-3.5 rounded-2xl shadow-sm border border-sky-200/80 hover:border-sky-300 hover:shadow-md transition-all flex flex-col justify-between">
               <div className="flex items-center justify-between gap-1.5 mb-2">
-                <span className="text-[10px] font-bold text-sky-700 uppercase tracking-wider truncate">Current Qty</span>
+                <span className="text-[10px] font-bold text-sky-700 uppercase tracking-wider leading-tight">Current Qty</span>
                 <div className="w-7 h-7 rounded-lg bg-sky-100/80 text-sky-600 flex items-center justify-center flex-shrink-0">
                   <Box size={14} />
                 </div>
@@ -1307,7 +1295,11 @@ export default function ItemTracker() {
                             </span>
                           </td>
                           <td className="px-4 py-3 text-left">
-                            <div className="font-semibold text-slate-800 text-sm">{tx.vendorName || '-'}</div>
+                            <div className="font-semibold text-slate-800 text-sm">
+                              {typeof tx.vendorName === 'object' && tx.vendorName !== null
+                                ? (tx.vendorName.name || tx.vendorName.user_name || '-')
+                                : (tx.vendorName || '-')}
+                            </div>
                             {tx.itemName && <div className="text-slate-400 text-xs mt-0.5 truncate max-w-[180px]">{tx.itemName}</div>}
                           </td>
                           <td className="px-4 py-3 text-left">

@@ -61,20 +61,36 @@ export default function InventoryForm() {
       }
     });
 
+    // Build live purchase map from localStorage ims_purchases
+    const livePurchaseMap = {};
+    try {
+      const rawPurchases = JSON.parse(localStorage.getItem('ims_purchases') || '[]');
+      (Array.isArray(rawPurchases) ? rawPurchases : []).forEach((p) => {
+        const pItems = p.details?.items || p.items || [];
+        pItems.forEach((pi) => {
+          const pCode = (pi.itemCode || pi.item_code || '').toString().trim().toLowerCase();
+          if (pCode) {
+            livePurchaseMap[pCode] = (livePurchaseMap[pCode] || 0) + (Number(pi.quantity || pi.qty || 0) || 0);
+          }
+        });
+      });
+    } catch (_) {}
+
     return items.map(item => {
       const code = (item.ItemCode || item.code || '').toString().trim().toLowerCase();
       const summary = summaryMap[code] || {};
 
-      const purchaseQty = Number((summary.purchase_qty || 0).toFixed(1));
+      const purchaseQty = Number((summary.purchase_qty || 0).toFixed(1)) || Number((livePurchaseMap[code] || 0).toFixed(1));
       const salesQty = Number((summary.sales_qty || 0).toFixed(1));
       const purchaseReturnQty = Number((summary.purchase_return_qty || 0).toFixed(1));
       const salesReturnQty = Number((summary.sales_return_qty || 0).toFixed(1));
 
       const openingQty = Number(item.OpeningQty || 0);
-      const adjustmentQty = Number((summary.adjustment_qty || item.AdjustmentQty || 0).toFixed(1));
-      // Closing = Opening + Purchase - Sales - Purchase Return + Sales Return +/- Adjustment
+      const stockAdjQty = Number((summary.stock_in_qty || summary.adjustment_qty || item.AdjustmentQty || 0).toFixed(1));
+      const allocatedQty = Number((summary.allocated_qty || 0).toFixed(1));
+      // Closing = Opening + Purchase + Stock Adj + Sales Return - Sales - Purchase Return - Allocated
       const currentQty = Number(
-        (openingQty + purchaseQty - salesQty - purchaseReturnQty + salesReturnQty + adjustmentQty).toFixed(1)
+        (openingQty + purchaseQty + stockAdjQty + salesReturnQty - salesQty - purchaseReturnQty - allocatedQty).toFixed(1)
       );
       const stockLevel = currentQty >= 50 ? 'Stock Full' : 'Stock Low';
 
@@ -82,6 +98,8 @@ export default function InventoryForm() {
         ...item,
         openingQty,
         purchaseQty,
+        stockAdjQty,
+        allocatedQty,
         salesQty,
         purchaseReturnQty,
         salesReturnQty,
@@ -250,7 +268,7 @@ export default function InventoryForm() {
       title="Select all on current page"
     />,
     "S.No", "View", "Image", "Item Code", "Item Name", "Brand", "Unit Price / MRP", 
-    "Opening Qty", "Purchase Qty", "Sales Qty", "Purchase Return Qty", "Return Memo Qty", "Current Qty", "Stock Level"
+    "Opening Qty", "Purchase Qty", "Sales Qty", "Purchase Return Qty", "Return Memo Qty", "Stock Adj. Qty", "Allocated Qty", "Current Qty", "Stock Level"
   ];
 
   const renderRow = (item, idx) => {
@@ -298,6 +316,8 @@ export default function InventoryForm() {
         <td className="px-4 py-3 text-center text-[15px] text-rose-600 font-bold whitespace-nowrap">-{item.salesQty}</td>
         <td className="px-4 py-3 text-center text-[15px] text-amber-600 font-bold whitespace-nowrap">-{item.purchaseReturnQty}</td>
         <td className="px-4 py-3 text-center text-[15px] text-emerald-500 font-bold whitespace-nowrap">+{item.salesReturnQty}</td>
+        <td className="px-4 py-3 text-center text-[15px] text-indigo-600 font-bold whitespace-nowrap">{item.stockAdjQty ?? 0}</td>
+        <td className="px-4 py-3 text-center text-[15px] text-purple-600 font-bold whitespace-nowrap">{item.allocatedQty ?? 0}</td>
         <td className="px-4 py-3 text-center text-[16px] text-sky-600 font-black whitespace-nowrap bg-sky-50/25">{item.currentQty}</td>
         <td className="px-4 py-3 text-center whitespace-nowrap text-xs">
           <span className={`px-2.5 py-0.5 rounded text-[10px] uppercase font-black tracking-wider ${
@@ -792,7 +812,15 @@ export default function InventoryForm() {
                   <p className="text-[10px] font-bold text-teal-700 uppercase">Return Memo</p>
                   <p className="text-base font-black text-teal-700">+{viewItem.salesReturnQty ?? 0}</p>
                 </div>
-                <div className="p-2.5 rounded-xl bg-sky-50 border border-sky-200">
+                <div className="p-2.5 rounded-xl bg-indigo-50/50 border border-indigo-200/70">
+                  <p className="text-[10px] font-bold text-indigo-700 uppercase">Stock Adj. Qty</p>
+                  <p className="text-base font-black text-indigo-700">{viewItem.stockAdjQty ?? 0}</p>
+                </div>
+                <div className="p-2.5 rounded-xl bg-purple-50/50 border border-purple-200/70">
+                  <p className="text-[10px] font-bold text-purple-700 uppercase">Allocated Qty</p>
+                  <p className="text-base font-black text-purple-700">{viewItem.allocatedQty ?? 0}</p>
+                </div>
+                <div className="p-2.5 rounded-xl bg-sky-50 border border-sky-200 col-span-3 sm:col-span-1">
                   <p className="text-[10px] font-bold text-sky-700 uppercase">Current Qty</p>
                   <p className="text-base font-black text-sky-700">{viewItem.currentQty ?? 0}</p>
                 </div>

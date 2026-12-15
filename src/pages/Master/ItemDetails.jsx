@@ -1822,11 +1822,11 @@ export default function ItemDetails() {
                   <table className="w-full text-left border-collapse">
                     <thead className="bg-slate-50 border-b border-slate-200 text-xs font-black text-slate-800 uppercase tracking-wider">
                       <tr>
-                        <th className="py-3.5 px-4 text-center w-12">#</th>
-                        <th className="py-3.5 px-5">Reset Date</th>
-                        <th className="py-3.5 px-5 text-right">Old Opening Qty</th>
-                        <th className="py-3.5 px-5 text-right">New Opening Qty</th>
-                        <th className="py-3.5 px-5">Reset Reason</th>
+                        <th className="py-3.5 px-4 !text-center w-12">#</th>
+                        <th className="py-3.5 px-5 !text-left">Reset Date</th>
+                        <th className="py-3.5 px-5 !text-right">Old Opening Qty</th>
+                        <th className="py-3.5 px-5 !text-right">New Opening Qty</th>
+                        <th className="py-3.5 px-5 !text-left">Reset Reason</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 text-xs">

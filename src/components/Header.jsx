@@ -153,7 +153,15 @@ const Header = ({ onMenuClick, user }) => {
             `}</style>
             <button
               type="button"
-              onClick={() => setIsNotifOpen((prev) => !prev)}
+              onClick={() => {
+                setIsNotifOpen((prev) => {
+                  const next = !prev;
+                  if (next) {
+                    window.dispatchEvent(new CustomEvent('ims-open-restock-alert'));
+                  }
+                  return next;
+                });
+              }}
               title="Pending & Alerts"
               className={`relative p-2 rounded-xl border transition-all ${
                 totalNotifs > 0

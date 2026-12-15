@@ -57,7 +57,7 @@ export const createInvoice = async (data) => {
   const created = {
     ...data,
     id: data.id || Date.now(),
-    invoiceNo: data.invoiceNo || data.invoice_no || `INV-${Date.now()}`,
+    invoiceNo: data.invoiceNo || data.invoice_no || `INV-${String(Math.floor(100 + Math.random() * 9000)).padStart(4, '0')}`,
     createdAt: new Date().toISOString()
   };
   writeList([created, ...list]);

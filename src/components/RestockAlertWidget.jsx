@@ -12,7 +12,13 @@ export default function RestockAlertWidget() {
       return { 'GRO-112': 10 };
     }
   });
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen, setIsOpen] = useState(() => {
+    try {
+      return localStorage.getItem('ims_restock_alert_dismissed') !== 'true';
+    } catch (_) {
+      return true;
+    }
+  });
   const [isMinimized, setIsMinimized] = useState(false);
   const [alertPos, setAlertPos] = useState(null);
   const dragStateRef = useRef(null);
@@ -26,9 +32,18 @@ export default function RestockAlertWidget() {
     };
     window.addEventListener('ims-min-stock-updated', syncMinStock);
     window.addEventListener('storage', syncMinStock);
+    const openAlert = () => {
+      try {
+        localStorage.removeItem('ims_restock_alert_dismissed');
+      } catch (_) {}
+      setIsOpen(true);
+      setIsMinimized(false);
+    };
+    window.addEventListener('ims-open-restock-alert', openAlert);
     return () => {
       window.removeEventListener('ims-min-stock-updated', syncMinStock);
       window.removeEventListener('storage', syncMinStock);
+      window.removeEventListener('ims-open-restock-alert', openAlert);
     };
   }, []);
 
@@ -111,8 +126,13 @@ export default function RestockAlertWidget() {
           </button>
           <button
             type="button"
-            onClick={() => setIsOpen(false)}
-            className="p-1 rounded-lg hover:bg-white/20 transition"
+            onClick={() => {
+              try {
+                localStorage.setItem('ims_restock_alert_dismissed', 'true');
+              } catch (_) {}
+              setIsOpen(false);
+            }}
+            className="p-1 rounded-lg hover:bg-white/20 transition cursor-pointer"
             title="Close"
           >
             <X size={16} />
