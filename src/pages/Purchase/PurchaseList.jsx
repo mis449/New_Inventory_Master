@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import toast from 'react-hot-toast';
-import { Search, Plus, RotateCcw, Filter, RefreshCw, Download, Eye, Trash2, ArrowLeftRight, FileText, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, Plus, RotateCcw, Filter, RefreshCw, Download, Eye, Trash2, ArrowLeftRight, FileText, ChevronLeft, ChevronRight, Calendar } from 'lucide-react';
 import DataTable from '../../components/DataTable';
 import PurchaseFormModal from './PurchaseFormModal';
 import { getPurchases, deletePurchase } from '../../services/PurchaseService';
@@ -141,12 +141,19 @@ export default function PurchaseList({ conversionContext, clearConversionContext
           {item.docNo || '-'}
         </span>
       </td>
-      <td className="px-4 py-3 text-center text-[14px] text-slate-700 font-bold whitespace-nowrap">{item.docDate || '-'}</td>
+      <td className="px-4 py-3 text-center whitespace-nowrap">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-200/80 text-xs font-bold text-slate-700 shadow-2xs">
+          <Calendar size={13} className="text-sky-600" />
+          <span>{item.docDate ? (/^\d{4}-\d{2}-\d{2}$/.test(item.docDate) ? item.docDate.split('-').reverse().join('-') : item.docDate) : '-'}</span>
+        </span>
+      </td>
       <td className="px-6 py-4 text-center text-[15px] font-black text-slate-900 whitespace-nowrap min-w-[250px]">{item.vendor || '-'}</td>
       <td className="px-4 py-3 text-center text-[14px] font-bold text-slate-800 whitespace-nowrap">{item.state || '-'}</td>
       <td className="px-4 py-3 text-center text-[14px] font-bold text-slate-800 whitespace-nowrap">{item.mobile || '-'}</td>
       <td className="px-4 py-3 text-center text-[14px] font-bold text-slate-800 whitespace-nowrap">{item.billNo || '-'}</td>
-      <td className="px-4 py-3 text-center text-[14px] font-bold text-slate-800 whitespace-nowrap">{item.billDate || '-'}</td>
+      <td className="px-4 py-3 text-center text-[14px] font-bold text-slate-800 whitespace-nowrap">
+        {item.billDate ? (/^\d{4}-\d{2}-\d{2}$/.test(item.billDate) ? item.billDate.split('-').reverse().join('-') : item.billDate) : '-'}
+      </td>
       <td className="px-4 py-3 text-center text-[16px] text-emerald-700 font-black whitespace-nowrap">₹{Number(item.amount || 0).toLocaleString('en-IN')}</td>
       <td className="px-4 py-3 text-center text-[14px] font-bold text-slate-800 whitespace-nowrap">{item.acPostStatus || '0.00'}</td>
       <td className="px-4 py-3 text-center text-xs whitespace-nowrap flex items-center justify-center gap-2">

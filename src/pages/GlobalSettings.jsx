@@ -67,6 +67,7 @@ export default function GlobalSettings() {
 
   // Add / Edit User Modal State
   const [showAddUserModal, setShowAddUserModal] = useState(false);
+  const [showNewUserPassword, setShowNewUserPassword] = useState(false);
   const [newUser, setNewUser] = useState({
     user_name: '',
     name: '',
@@ -772,14 +773,24 @@ export default function GlobalSettings() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-bold text-slate-600 mb-1">Password *</label>
-              <input
-                type="password"
-                required
-                value={newUser.password}
-                onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
-                placeholder="Enter password"
-                className="hr-input"
-              />
+              <div className="relative">
+                <input
+                  type={showNewUserPassword ? 'text' : 'password'}
+                  required
+                  value={newUser.password}
+                  onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
+                  placeholder="Enter password"
+                  className="hr-input pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowNewUserPassword((prev) => !prev)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 transition cursor-pointer"
+                  title={showNewUserPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showNewUserPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                </button>
+              </div>
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-600 mb-1">Role</label>

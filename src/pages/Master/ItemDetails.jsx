@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Search, RotateCcw, Box, Tag, Layers, DollarSign, Filter, RefreshCw, Plus, Image as ImageIcon, Edit, X, ChevronLeft, ChevronRight, FileSpreadsheet, FileText, History, Trash2, AlertTriangle, Loader2, CheckSquare } from 'lucide-react';
+import { Search, RotateCcw, Box, Tag, Layers, DollarSign, Filter, RefreshCw, Plus, Image as ImageIcon, Edit, X, ChevronLeft, ChevronRight, FileSpreadsheet, FileText, History, Trash2, AlertTriangle, Loader2, CheckSquare, Eye } from 'lucide-react';
 import DataTable from '../../components/DataTable';
 import SearchableDropdown from '../../components/SearchableDropdown';
 import ModalView from '../../components/ModalView';
@@ -103,6 +103,9 @@ export default function ItemDetails() {
   });
   const [newRemarkTextAdd, setNewRemarkTextAdd] = useState('');
   const [newRemarkText, setNewRemarkText] = useState('');
+  const [editingRemarkIdx, setEditingRemarkIdx] = useState(null);
+  const [editingRemarkText, setEditingRemarkText] = useState('');
+  const [isRemarksModalOpen, setIsRemarksModalOpen] = useState(false);
   const [editCurrentStock, setEditCurrentStock] = useState(0);
   const [originalOpeningStock, setOriginalOpeningStock] = useState(0);
   const [isResetStockMovement, setIsResetStockMovement] = useState(false);
@@ -1205,7 +1208,18 @@ export default function ItemDetails() {
             </div>
 
             <div className="pt-4 border-t border-slate-100">
-              <label className="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wider">Remarks History</label>
+              <div className="flex items-center justify-between mb-2">
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">Remarks History</label>
+                <button
+                  type="button"
+                  onClick={() => setIsRemarksModalOpen(true)}
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200/80 text-[11px] font-bold transition cursor-pointer"
+                  title="View All Remarks History"
+                >
+                  <Eye size={13} />
+                  <span>View</span>
+                </button>
+              </div>
               
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 h-32 overflow-y-auto mb-3 space-y-2">
                 {(!newItemData.Remarks || newItemData.Remarks.length === 0) ? (
@@ -1262,6 +1276,61 @@ export default function ItemDetails() {
 
           </div>
         </ModalForm>
+      )}
+
+      {isRemarksModalOpen && createPortal(
+        <div
+          className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-[10050] flex items-center justify-center p-4"
+          onClick={() => setIsRemarksModalOpen(false)}
+        >
+          <div
+            className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Eye size={16} className="text-sky-600" />
+                <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider">
+                  Remarks History ({(editFormData.Remarks || []).length})
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsRemarksModalOpen(false)}
+                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-white border border-transparent hover:border-slate-200 transition cursor-pointer"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div className="p-4 max-h-[60vh] overflow-y-auto space-y-2.5 bg-slate-50/50">
+              {(!editFormData.Remarks || editFormData.Remarks.length === 0) ? (
+                <p className="text-xs text-slate-400 text-center py-8 font-medium">No remarks yet</p>
+              ) : (
+                editFormData.Remarks.map((rmk, idx) => (
+                  <div key={idx} className="bg-white p-3 rounded-xl border border-slate-200/80 shadow-2xs text-xs">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="font-bold text-slate-600">
+                        {new Date(rmk.date).toLocaleDateString()} {new Date(rmk.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </span>
+                      <span className="text-[10px] font-bold text-slate-400">#{idx + 1}</span>
+                    </div>
+                    <p className="text-slate-800 whitespace-pre-wrap leading-relaxed">{rmk.text}</p>
+                  </div>
+                ))
+              )}
+            </div>
+            <div className="px-5 py-3 bg-white border-t border-slate-200 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setIsRemarksModalOpen(false)}
+                className="px-4 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
       )}
 
       {/* Edit Product Modal */}
@@ -1470,18 +1539,121 @@ export default function ItemDetails() {
             </div>
 
             <div className="pt-4 border-t border-slate-100">
-              <label className="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wider">Remarks History</label>
+              <div className="flex items-center justify-between mb-2">
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">Remarks History</label>
+                <button
+                  type="button"
+                  onClick={() => setIsRemarksModalOpen(true)}
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200/80 text-[11px] font-bold transition cursor-pointer"
+                  title="View All Remarks History"
+                >
+                  <Eye size={13} />
+                  <span>View</span>
+                </button>
+              </div>
               
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 h-32 overflow-y-auto mb-3 space-y-2">
                 {(!editFormData.Remarks || editFormData.Remarks.length === 0) ? (
                   <p className="text-xs text-slate-400 text-center py-4">No remarks yet</p>
                 ) : (
                   editFormData.Remarks.map((rmk, idx) => (
-                    <div key={idx} className="bg-white p-2 rounded border border-slate-200 text-xs shadow-sm">
+                    <div key={idx} className="bg-white p-2.5 rounded-lg border border-slate-200 text-xs shadow-sm">
                       <div className="flex justify-between items-center mb-1">
                         <span className="font-bold text-slate-600">{new Date(rmk.date).toLocaleDateString()} {new Date(rmk.date).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+                        <div className="flex items-center gap-1">
+                          {editingRemarkIdx === idx ? (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (!editingRemarkText.trim()) return;
+                                  setEditFormData(prev => ({
+                                    ...prev,
+                                    Remarks: (prev.Remarks || []).map((item, i) =>
+                                      i === idx ? { ...item, text: editingRemarkText.trim() } : item
+                                    )
+                                  }));
+                                  setEditingRemarkIdx(null);
+                                  setEditingRemarkText('');
+                                }}
+                                className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 font-bold text-[11px] cursor-pointer"
+                              >
+                                Save
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingRemarkIdx(null);
+                                  setEditingRemarkText('');
+                                }}
+                                className="p-1 rounded bg-slate-100 text-slate-500 hover:bg-slate-200 cursor-pointer"
+                                title="Cancel"
+                              >
+                                <X size={12} />
+                              </button>
+                            </>
+                          ) : (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingRemarkIdx(idx);
+                                  setEditingRemarkText(rmk.text || '');
+                                }}
+                                className="p-1 rounded bg-sky-50 text-sky-600 hover:bg-sky-100 border border-sky-200/70 transition cursor-pointer"
+                                title="Edit Remark"
+                              >
+                                <Edit size={12} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditFormData(prev => ({
+                                    ...prev,
+                                    Remarks: (prev.Remarks || []).filter((_, i) => i !== idx)
+                                  }));
+                                  if (editingRemarkIdx === idx) {
+                                    setEditingRemarkIdx(null);
+                                    setEditingRemarkText('');
+                                  }
+                                }}
+                                className="p-1 rounded bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200/70 transition cursor-pointer"
+                                title="Delete Remark"
+                              >
+                                <Trash2 size={12} />
+                              </button>
+                            </>
+                          )}
+                        </div>
                       </div>
-                      <p className="text-slate-800 whitespace-pre-wrap leading-relaxed">{rmk.text}</p>
+                      {editingRemarkIdx === idx ? (
+                        <input
+                          type="text"
+                          value={editingRemarkText}
+                          onChange={(e) => setEditingRemarkText(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              if (!editingRemarkText.trim()) return;
+                              setEditFormData(prev => ({
+                                ...prev,
+                                Remarks: (prev.Remarks || []).map((item, i) =>
+                                  i === idx ? { ...item, text: editingRemarkText.trim() } : item
+                                )
+                              }));
+                              setEditingRemarkIdx(null);
+                              setEditingRemarkText('');
+                            } else if (e.key === 'Escape') {
+                              setEditingRemarkIdx(null);
+                              setEditingRemarkText('');
+                            }
+                          }}
+                          className="w-full bg-slate-50 border border-sky-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+                          autoFocus
+                        />
+                      ) : (
+                        <p className="text-slate-800 whitespace-pre-wrap leading-relaxed">{rmk.text}</p>
+                      )}
                     </div>
                   ))
                 )}
@@ -1527,6 +1699,61 @@ export default function ItemDetails() {
 
           </div>
         </ModalForm>
+      )}
+
+      {isRemarksModalOpen && createPortal(
+        <div
+          className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-[10050] flex items-center justify-center p-4"
+          onClick={() => setIsRemarksModalOpen(false)}
+        >
+          <div
+            className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Eye size={16} className="text-sky-600" />
+                <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider">
+                  Remarks History ({(editFormData.Remarks || []).length})
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsRemarksModalOpen(false)}
+                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-white border border-transparent hover:border-slate-200 transition cursor-pointer"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div className="p-4 max-h-[60vh] overflow-y-auto space-y-2.5 bg-slate-50/50">
+              {(!editFormData.Remarks || editFormData.Remarks.length === 0) ? (
+                <p className="text-xs text-slate-400 text-center py-8 font-medium">No remarks yet</p>
+              ) : (
+                editFormData.Remarks.map((rmk, idx) => (
+                  <div key={idx} className="bg-white p-3 rounded-xl border border-slate-200/80 shadow-2xs text-xs">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="font-bold text-slate-600">
+                        {new Date(rmk.date).toLocaleDateString()} {new Date(rmk.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </span>
+                      <span className="text-[10px] font-bold text-slate-400">#{idx + 1}</span>
+                    </div>
+                    <p className="text-slate-800 whitespace-pre-wrap leading-relaxed">{rmk.text}</p>
+                  </div>
+                ))
+              )}
+            </div>
+            <div className="px-5 py-3 bg-white border-t border-slate-200 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setIsRemarksModalOpen(false)}
+                className="px-4 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
       )}
 
       {/* View Reset History Modal (Admin only) */}

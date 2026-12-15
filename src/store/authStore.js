@@ -15,11 +15,11 @@ try {
   parsedUser = null;
 }
 
-const initialUser = parsedUser || defaultLocalUser;
+const initialUser = parsedUser;
 
 const useAuthStore = create((set) => ({
   user: initialUser,
-  isAuthenticated: true,
+  isAuthenticated: Boolean(initialUser),
 
   login: (userData) => {
     set({
@@ -31,8 +31,8 @@ const useAuthStore = create((set) => ({
 
   logout: () => {
     set({
-      user: defaultLocalUser,
-      isAuthenticated: true,
+      user: null,
+      isAuthenticated: false,
     });
     localStorage.removeItem('user');
   },

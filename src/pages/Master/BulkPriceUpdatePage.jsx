@@ -760,15 +760,17 @@ export default function BulkPriceUpdatePage() {
           </div>
         </div>
 
-        {/* View Previous Updates Button (in place of procedure map) */}
-        <button
-          onClick={handleOpenHistoryModal}
-          className="flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-md transition active:scale-95 border border-slate-700 hover:shadow-lg"
-          title="View Previous Price Updates"
-        >
-          <History size={16} className="text-sky-400" />
-          <span>View Previous Updates</span>
-        </button>
+        {/* View Previous Updates Button (shown only on File Import tab) */}
+        {activeModeTab !== 'direct' && (
+          <button
+            onClick={handleOpenHistoryModal}
+            className="flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-md transition active:scale-95 border border-slate-700 hover:shadow-lg"
+            title="View Previous Price Updates"
+          >
+            <History size={16} className="text-sky-400" />
+            <span>View Previous Updates</span>
+          </button>
+        )}
       </div>
 
       {/* Top Mode Switcher: Direct Bulk Update vs File Import */}

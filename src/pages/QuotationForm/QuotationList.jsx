@@ -578,7 +578,9 @@ export default function QuotationList({ onConvertToInvoice, onConvertToChallan, 
           </div>
         </td>
         <td className="px-4 py-3 text-center text-[13px] text-slate-700 font-semibold whitespace-nowrap">{item.type_of_quotation || '-'}</td>
-        <td className="px-4 py-3 text-center text-[14px] text-slate-700 font-bold whitespace-nowrap">{item.date || '-'}</td>
+        <td className="px-4 py-3 text-center text-[14px] text-slate-700 font-bold whitespace-nowrap">
+          {item.date ? (/^\d{4}-\d{2}-\d{2}$/.test(item.date) ? item.date.split('-').reverse().join('-') : item.date) : '-'}
+        </td>
         <td className="px-6 py-4 text-center text-[15px] font-black text-slate-900 whitespace-nowrap min-w-[250px]">{item.customerName || '-'}</td>
         {isOrdersMode && (
           <td className="px-4 py-3 text-center text-[13px] text-slate-700 font-medium whitespace-nowrap max-w-[220px] truncate" title={item.customerAddress || '-'}>
